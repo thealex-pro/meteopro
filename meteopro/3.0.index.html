@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meteo Pro - Повний додаток</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0b131e;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #newUiWrapper {
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(180deg, #1e3a5f 0%, #0d1b2a 100%);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .nui-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .nui-menu-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            padding: 0;
+        }
+
+        .nui-menu-line {
+            width: 18px;
+            height: 2px;
+            background-color: #ffffff;
+            border-radius: 2px;
+        }
+
+        .nui-location-title {
+            font-size: 20px;
+            font-weight: 600;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .nui-plus-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 24px;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .nui-plus-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nui-search-container {
+            margin-bottom: 16px;
+            display: none;
+            position: relative;
+        }
+
+        .nui-search-input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #111827;
+            color: #fff;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .nui-search-results {
+            margin-top: 8px;
+            background: #1e293b;
+            border-radius: 8px;
+            overflow: hidden;
+            position: absolute;
+            z-index: 10;
+            width: 100%;
+        }
+
+        .nui-search-item {
+            padding: 10px 14px;
+            cursor: pointer;
+            border-bottom: 1px solid #334155;
+            font-size: 14px;
+        }
+
+        .nui-search-item:hover {
+            background: #334155;
+        }
+
+        .nui-hero {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .nui-hero img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            margin-bottom: 4px;
+        }
+
+        .nui-temp-display {
+            font-size: 80px;
+            font-weight: 300;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .nui-condition {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .nui-metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .nui-metric-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .nui-metric-label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nui-metric-value {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .nui-alert-banner {
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            color: #ffffff !important;
+        }
+        .nui-alert-banner .alert-icon {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .weather-block-wrapper {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 16px;
+            padding: 16px 0;
+            overflow: hidden;
+            margin-bottom: 16px;
+            width: 100%;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .weather-block-wrapper.precip-block {
+            padding: 16px;
+        }
+
+        .block-scroll-area {
+            overflow-x: auto;
+            white-space: nowrap;
+            cursor: grab;
+            position: relative;
+            scrollbar-width: none;
+            width: 100%;
+        }
+
+        .block-scroll-area::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hourly-inner-flex { display: inline-flex; gap: 18px; padding: 0 16px; position: relative; height: 140px; }
+        .monthly-inner-flex { display: inline-flex; gap: 4px; padding: 0 16px; position: relative; height: 260px; }
+        
+        .precip-inner-flex { display: inline-flex; gap: 6px; padding: 0 4px; align-items: flex-end; }
+        .wind-inner-flex { display: inline-flex; gap: 12px; padding: 0 16px; position: relative; height: 160px; }
+        .allergy-inner-flex { display: inline-flex; gap: 6px; padding: 0 12px; position: relative; height: 130px; }
+
+        .nui-hourly-item { text-align: center; min-width: 45px; display: inline-block; font-size: 13px; position: relative; cursor: pointer; transition: transform 0.2s; }
+        .nui-hourly-item:hover { transform: translateY(-2px); }
+        .nui-hourly-item .time { color: #cbd5e1; margin-bottom: 4px; }
+        .nui-hourly-item .icon img { width: 28px; height: 28px; object-fit: contain; margin: 4px 0; }
+        .nui-hourly-item .rain { font-size: 11px; color: #38bdf8; margin-bottom: 40px; }
+        .nui-hourly-item .temp-wrap { position: absolute; width: 100%; left: 0; text-align: center; }
+        
+        .temp-badge { padding: 2px 7px; border-radius: 6px; font-weight: 500; position: relative; bottom: 4px; }
+        .temp-badge::after { content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); border-width: 5px 5px 0; border-style: solid; display: block; width: 0; }
+        .temp-badge.max { background-color: #f43f5e; color: #fff; }
+        .temp-badge.max::after { border-color: #f43f5e transparent; }
+        .temp-badge.min { background-color: #3b82f6; color: #fff; }
+        .temp-badge.min::after { border-color: #3b82f6 transparent; }
+
+        .monthly-header, .wind-header, .allergy-header, .details-extra-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px 12px 16px;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        .wind-header, .allergy-header, .details-extra-header { color: #ffffff; font-weight: 600; }
+        .monthly-header a, .monthly-footer a, .wind-header span:last-child, .allergy-status, .allergy-footer span {
+            color: #38bdf8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 400;
+            cursor: pointer;
+        }
+        .monthly-footer, .allergy-footer { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 0 16px; font-size: 13px; color: #94a3b8; }
+
+        .daily-item {
+            text-align: center;
+            min-width: 38px;
+            display: inline-block;
+            font-size: 12px;
+            position: relative;
+            height: 100%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .daily-item:hover { transform: translateY(-2px); }
+        .daily-item .day { color: #cbd5e1; font-weight: 500; font-size: 12px; margin-bottom: 2px; }
+        .daily-item .date { color: #94a3b8; font-size: 10px; position: absolute; top: 16px; left: 0; width: 100%; }
+
+        .daily-item .top-icon { position: absolute; top: 30px; left: 0; width: 100%; }
+        .daily-item .top-icon img { width: 26px; height: 26px; object-fit: contain; }
+        .daily-item .top-rain { position: absolute; top: 58px; left: 0; width: 100%; font-size: 9px; color: #38bdf8; }
+        
+        .daily-item .bottom-icon { position: absolute; bottom: 24px; left: 0; width: 100%; }
+        .daily-item .bottom-icon img { width: 26px; height: 26px; object-fit: contain; }
+        .daily-item .bottom-rain { position: absolute; bottom: 8px; left: 0; width: 100%; font-size: 9px; color: #38bdf8; }
+
+        .wind-item {
+            text-align: center;
+            min-width: 52px;
+            display: inline-block;
+            font-size: 12px;
+            position: relative;
+            height: 100%;
+        }
+        .wind-item .wind-dir-text {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            font-size: 11px;
+            color: #cbd5e1;
+            line-height: 1.1;
+        }
+        .wind-item .wind-arrow {
+            position: absolute;
+            top: 30px;
+            left: 0;
+            width: 100%;
+            font-size: 14px;
+            color: #38bdf8;
+        }
+        .wind-item .day {
+            position: absolute;
+            bottom: 24px;
+            left: 0;
+            width: 100%;
+            color: #cbd5e1;
+            font-weight: 500;
+            font-size: 12px;
+        }
+        .wind-item .date {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        .precip-col { display: inline-flex; flex-direction: column; align-items: center; min-width: 48px; text-align: center; font-size: 12px; }
+        .precip-pct { font-size: 12px; font-weight: 500; color: #ffffff; margin-bottom: 6px; height: 16px; }
+        .precip-bar-container { height: 65px; display: flex; align-items: flex-end; justify-content: center; width: 100%; margin-bottom: 8px; }
+        .precip-bar { width: 6px; background-color: #38bdf8; border-radius: 3px; }
+
+        .allergy-item { cursor: pointer; padding: 4px; border-radius: 8px; transition: background 0.2s; position: relative; height: 100%; display: inline-block; min-width: 38px; text-align: center; }
+        .allergy-item:hover { background: rgba(255, 255, 255, 0.05); }
+        .allergy-item .day { position: absolute; bottom: 22px; left: 0; width: 100%; color: #cbd5e1; font-weight: 500; font-size: 12px; }
+        .allergy-item .date { position: absolute; bottom: 8px; left: 0; width: 100%; color: #94a3b8; font-size: 10px; }
+
+        .details-extra-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 16px;
+        }
+        .detail-extra-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .detail-icon-drop { font-size: 22px; color: #38bdf8; margin-bottom: 6px; }
+        .detail-icon-pressure { font-size: 22px; color: #94a3b8; margin-bottom: 6px; }
+        .detail-val-large { font-size: 20px; font-weight: 600; color: #ffffff; margin-bottom: 4px; }
+        .detail-label-sub { font-size: 12px; color: #94a3b8; }
+
+        .settings-popup-overlay, .allergy-popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .settings-popup-overlay.open, .allergy-popup-overlay.open { display: flex; }
+
+        .settings-popup-box {
+            background: linear-gradient(180deg, #1e3a5f 0%, #0d1b2a 100%);
+            color: #ffffff;
+            width: 90%;
+            max-width: 420px;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+            box-sizing: border-box;
+            border: 1px solid #334155;
+        }
+
+        .settings-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .settings-popup-title { font-size: 20px; font-weight: 700; }
+        .settings-close-btn { background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; padding: 0; }
+        .settings-divider { height: 1px; background-color: #334155; margin-bottom: 16px; }
+        .settings-section-title { font-size: 14px; color: #94a3b8; margin-bottom: 12px; }
+        .settings-lang-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .lang-card {
+            background: #111827;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 70px;
+        }
+        .lang-card.active { background: #ff4757; border-color: #ff4757; }
+        .lang-card-check { font-size: 11px; margin-top: 2px; opacity: 0; }
+        .lang-card.active .lang-card-check { opacity: 1; }
+
+        .allergy-popup-box {
+            background: #ffffff;
+            color: #1e293b;
+            width: 85%;
+            max-width: 320px;
+            border-radius: 16px;
+            padding: 24px 20px 20px 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        }
+        .allergy-popup-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+        .allergy-popup-text { font-size: 13px; line-height: 1.4; color: #475569; margin-bottom: 20px; }
+        .allergy-popup-btn { display: block; width: 100%; text-align: right; color: #0284c7; font-weight: 600; font-size: 15px; cursor: pointer; background: none; border: none; padding: 0; }
+
+        .hourly-chart-svg { position: absolute; bottom: 2px; left: 0; height: 50px; pointer-events: none; }
+        .daily-chart-svg { position: absolute; left: 0; top: 68px; height: 124px; pointer-events: none; z-index: 1; }
+        .wind-chart-svg { position: absolute; left: 0; top: 52px; height: 55px; pointer-events: none; z-index: 1; }
+        .allergy-chart-svg { position: absolute; left: 0; top: 45px; height: 75px; pointer-events: none; z-index: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- Модальное окно версии 3.0 Beta (появляется при каждом входе) -->
+    <div class="settings-popup-overlay open" id="betaUpdateModal" style="z-index: 999;">
+        <div class="settings-popup-box" onclick="event.stopPropagation()" style="text-align: left;">
+            <div class="settings-header-row">
+                <div class="settings-popup-title">Менеджер Meteo Pro</div>
+            </div>
+            <div class="settings-divider"></div>
+            <div style="font-size: 14px; line-height: 1.5; color: #cbd5e1; margin-bottom: 20px;">
+                <strong style="color: #fff;">Внимание!</strong> Формат программы обновлен. Используется новейшая версия 3.0 Beta. Возможны сбои или подобные неполадки. Прошу, если заметили ошибку, сообщите мне. Данные обновляются, и работа программы ничем не отличается от прошлой, так как ход работы такой же, а изменен только вид программы.<br><br>
+                Спасибо за внимание, ваш создатель Meteo Pro!
+            </div>
+            <button onclick="closeBetaModal()" style="display: block; width: 100%; background: #ff4757; color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center;">ОК</button>
+        </div>
+    </div>
+
+    <div id="newUiWrapper">
+        <div class="nui-topbar">
+            <button class="nui-menu-btn" onclick="openSettings()">
+                <div class="nui-menu-line"></div>
+                <div class="nui-menu-line"></div>
+            </button>
+            <div class="nui-location-title" id="currentLocationName">Дніпро</div>
+            <button class="nui-plus-btn" onclick="toggleSearch()">+</button>
+        </div>
+
+        <div class="nui-search-container" id="searchContainer">
+            <input type="text" class="nui-search-input" id="searchInput" placeholder="Введіть першу літеру..." oninput="handleSearch(this.value)">
+            <div class="nui-search-results" id="searchResults"></div>
+        </div>
+
+        <div class="nui-hero">
+            <img id="heroIcon" src="icons/overcast.png" alt="weather">
+            <div class="nui-temp-display" id="heroTemp">-1°</div>
+            <div class="nui-condition" id="heroCondition">Хмарно</div>
+            <div style="font-size: 13px; color: #94a3b8;" id="heroTimeDisplay">19:28<br>19:28</div>
+        </div>
+
+        <div class="nui-metrics-grid">
+            <div class="nui-metric-card">
+                <div class="nui-metric-label" id="lblSomato">🌡️ Соматосенсорна тем...</div>
+                <div class="nui-metric-value" id="heroSomato">-3°</div>
+            </div>
+            <div class="nui-metric-card">
+                <div class="nui-metric-label" id="lblHumidity">💧 Вологість</div>
+                <div class="nui-metric-value" id="heroRain">77%</div>
+            </div>
+            <div class="nui-metric-card">
+                <div class="nui-metric-label" id="lblWindMetric">💨 Вітер</div>
+                <div class="nui-metric-value" id="heroWind">Пн-Зх • 2 м/с</div>
+            </div>
+            <div class="nui-metric-card">
+                <div class="nui-metric-label" id="lblUv">☀️ УФ-індекс</div>
+                <div class="nui-metric-value" id="heroUv">0 (низький)</div>
+            </div>
+        </div>
+
+        <div class="nui-alert-banner" data-color="orange" id="alertBannerBox">
+            <span class="alert-icon">!</span>
+            <span id="alertBannerText">Оранжеве попередження про ожеледицю/крижаний дощ</span>
+        </div>
+
+        <!-- БЛОК 1: ПОГОДИННИЙ ПРОГНОЗ -->
+        <div class="weather-block-wrapper" id="block-hourly">
+            <div class="wind-header">
+                <span id="hourlyTitleText">ПОГОДИННИЙ ПРОГНОЗ</span>
+                <span id="hourlyEverydayText" onclick="return false;">24 години ▼</span>
+            </div>
+            <div class="block-scroll-area" id="hourlyScroll">
+                <div class="hourly-inner-flex" id="hourlyInnerContainer">
+                    <svg class="hourly-chart-svg" id="hourlyChartSvg" preserveAspectRatio="none">
+                        <path id="chartPath" d="" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- БЛОК 2: ПОГОДА НА МЕСЯЦ -->
+        <div class="weather-block-wrapper" id="block-monthly">
+            <div class="monthly-header">
+                <span id="monthlyWeatherTitle">Погода на месяц</span>
+                <a href="#" onclick="return false;" class="detailsText">Детальніше</a>
+            </div>
+            <div class="block-scroll-area" id="dailyScroll">
+                <div class="monthly-inner-flex" id="dailyInnerContainer">
+                    <svg class="daily-chart-svg" id="dailyChartSvg" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="tempAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#ec4899" stop-opacity="0.35"/>
+                                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.05"/>
+                            </linearGradient>
+                        </defs>
+                        <path id="dailyAreaPath" d="" fill="url(#tempAreaGrad)" />
+                        <path id="dailyMaxPath" d="" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path id="dailyMinPath" d="" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <g id="maxDotsGroup"></g>
+                        <g id="minDotsGroup"></g>
+                        <g id="maxLabels"></g>
+                        <g id="minLabels"></g>
+                    </svg>
+                </div>
+            </div>
+            <div class="monthly-footer">
+                <a href="#" onclick="return false;" class="detailsText">Детальніше</a>
+            </div>
+        </div>
+
+        <!-- БЛОК 3: ОСАДКИ -->
+        <div class="weather-block-wrapper precip-block" id="block-precip">
+            <div class="nui-precip-title" id="titlePrecip">ОПАДИ</div>
+            <div class="block-scroll-area" id="precipScroll">
+                <div class="precip-inner-flex" id="precipInnerContainer"></div>
+            </div>
+        </div>
+
+        <!-- БЛОК 4: ВЕТЕР -->
+        <div class="weather-block-wrapper" id="block-wind">
+            <div class="wind-header">
+                <span id="titleWind">ВІТЕР (М/С)</span>
+                <span id="everydayText" onclick="return false;">Щодня ▼</span>
+            </div>
+            <div class="block-scroll-area" id="windScroll">
+                <div class="wind-inner-flex" id="windInnerContainer">
+                    <svg class="wind-chart-svg" id="windChartSvg" preserveAspectRatio="none">
+                        <path id="windPath" d="" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <g id="windDotsGroup"></g>
+                        <g id="windLabels"></g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- БЛОК 5: АЛЕРГІЯ -->
+        <div class="weather-block-wrapper" id="block-allergy">
+            <div class="allergy-header">
+                <span class="nui-allergy-title" id="titleAllergy">АЛЕРГІЯ</span>
+                <span class="allergy-status" id="allergyStatusText">Пил та інші алергени ▼</span>
+            </div>
+            <div class="block-scroll-area" id="allergyScroll">
+                <div class="allergy-inner-flex" id="allergyInnerContainer">
+                    <svg class="allergy-chart-svg" id="allergyChartSvg" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="allergyLineGrad" x1="0" y1="0" x2="1" y2="0"></linearGradient>
+                        </defs>
+                        <path id="allergyLinePath" d="" fill="none" stroke="url(#allergyLineGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <g id="allergyDotsGroup"></g>
+                    </svg>
+                </div>
+            </div>
+            <div class="allergy-footer" onclick="openAllergyInfoDirect()">
+                <span class="detailsText">Детальніше</span>
+            </div>
+        </div>
+
+        <!-- БЛОК 6: ТЕМПЕРАТУРА ВОДИ И АТМОСФЕРНЫЙ ДИСК -->
+        <div class="weather-block-wrapper" id="block-water-pressure" style="padding-bottom: 16px;">
+            <div class="allergy-header">
+                <span>АТМОСФЕРНИЙ ТИСК ТА ТЕМПЕРАТУРА ВОДИ</span>
+            </div>
+            <div class="details-extra-grid">
+                <div class="detail-extra-card">
+                    <div class="detail-icon-pressure">🎚️</div>
+                    <div class="detail-val-large" id="pressureVal">745 mmHg</div>
+                    <div class="detail-label-sub">Тиск</div>
+                </div>
+                <div class="detail-extra-card">
+                    <div class="detail-icon-drop">💧</div>
+                    <div class="detail-val-large" id="waterTempVal">0°</div>
+                    <div class="detail-label-sub">Температура води</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Модалка настроек -->
+    <div class="settings-popup-overlay" id="settingsPopupOverlay" onclick="closeSettings()">
+        <div class="settings-popup-box" onclick="event.stopPropagation()">
+            <div class="settings-header-row">
+                <div class="settings-popup-title" id="settingsTitleText">Настройки</div>
+                <button class="settings-close-btn" onclick="closeSettings()">✕</button>
+            </div>
+            <div class="settings-divider"></div>
+            <div class="settings-section-title" id="langSectionTitle">1. Язык интерфейса:</div>
+            <div class="settings-lang-grid" id="langListContainer"></div>
+        </div>
+    </div>
+
+    <!-- Модалка аллергии -->
+    <div class="allergy-popup-overlay" id="allergyPopupOverlay" onclick="closeAllergyPopup()">
+        <div class="allergy-popup-box" onclick="event.stopPropagation()">
+            <div class="allergy-popup-title" id="popupLevelTitle">екстремальний</div>
+            <div class="allergy-popup-text" id="popupLevelText"></div>
+            <button class="allergy-popup-btn" onclick="closeAllergyPopup()">OK</button>
+        </div>
+    </div>
+
+    <!-- Модалка детального часа -->
+    <div class="settings-popup-overlay" id="hourlyModalOverlay" onclick="closeHourlyModal()">
+        <div class="settings-popup-box" onclick="event.stopPropagation()" style="text-align: center; background: linear-gradient(180deg, #284b7a 0%, #10233f 100%);">
+            <div class="settings-header-row">
+                <div class="settings-popup-title" id="hourlyModalTime">12:00</div>
+                <button class="settings-close-btn" onclick="closeHourlyModal()">✕</button>
+            </div>
+            <div class="settings-divider"></div>
+            <div style="margin-bottom: 16px;">
+                <img id="hourlyModalIcon" src="icons/overcast.png" style="width: 54px; height: 54px; object-fit: contain;" alt="">
+                <div id="hourlyModalTemp" style="font-size: 42px; font-weight: 300; margin: 6px 0;">-1°</div>
+                <div id="hourlyModalCondition" style="font-size: 16px; color: #94a3b8;">Хмарно</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; font-size: 13px;">
+                <div style="background: rgba(255,255,255,0.08); padding: 10px; border-radius: 10px;">
+                    <div style="color: #94a3b8; font-size: 11px; margin-bottom: 2px;">Опади</div>
+                    <div id="hourlyModalRain" style="font-weight: 600; font-size: 15px;">25%</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.08); padding: 10px; border-radius: 10px;">
+                    <div style="color: #94a3b8; font-size: 11px; margin-bottom: 2px;">УФ-індекс</div>
+                    <div id="hourlyModalUv" style="font-weight: 600; font-size: 15px;">добрий 0</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.08); padding: 10px; border-radius: 10px;">
+                    <div style="color: #94a3b8; font-size: 11px; margin-bottom: 2px;">Вітри з</div>
+                    <div id="hourlyModalWindDir" style="font-weight: 600; font-size: 15px;">Пн-Сх</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.08); padding: 10px; border-radius: 10px;">
+                    <div style="color: #94a3b8; font-size: 11px; margin-bottom: 2px;">Швидкість вітру</div>
+                    <div id="hourlyModalWindSpeed" style="font-weight: 600; font-size: 15px;">2 м/с</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.08); padding: 10px; border-radius: 10px; grid-column: span 2;">
+                    <div style="color: #94a3b8; font-size: 11px; margin-bottom: 2px;">Соматосенсорна температура</div>
+                    <div id="hourlyModalSomato" style="font-weight: 600; font-size: 15px;">-4°</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка детального дня (День / Ніч) -->
+    <div class="settings-popup-overlay" id="dailyModalOverlay" onclick="closeDailyModal()">
+        <div class="settings-popup-box" onclick="event.stopPropagation()" style="text-align: center; background: linear-gradient(180deg, #1e3a5f 0%, #0d1b2a 100%); max-width: 400px; padding: 20px 15px;">
+            <div class="settings-header-row" style="margin-bottom: 8px;">
+                <div class="settings-popup-title" id="dailyModalTitle">12/09 ср</div>
+                <button class="settings-close-btn" onclick="closeDailyModal()">✕</button>
+            </div>
+            <div class="settings-divider" style="margin-bottom: 12px;"></div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left;">
+                
+                <!-- КОЛОНКА ДЕНЬ -->
+                <div style="background: rgba(255,255,255,0.06); border-radius: 14px; padding: 12px 10px;">
+                    <div style="font-size: 15px; font-weight: 600; margin-bottom: 8px; color: #38bdf8;">День</div>
+                    <div style="text-align: center; margin-bottom: 8px;">
+                        <img id="dayModalIcon" src="icons/overcast.png" style="width: 42px; height: 42px; object-fit: contain;" alt="">
+                        <div id="dayModalTemp" style="font-size: 32px; font-weight: 300; margin: 4px 0;">-1°</div>
+                        <div id="dayModalCondition" style="font-size: 13px; color: #94a3b8; min-height: 32px;">Пахмуро</div>
+                    </div>
+                    <div style="font-size: 12px; display: flex; flex-direction: column; gap: 6px;">
+                        <div style="background: rgba(255,255,255,0.05); padding: 6px 8px; border-radius: 8px;">
+                            <span style="color: #94a3b8; font-size: 10px; display: block;">Опади</span>
+                            <span id="dayModalRain" style="font-weight: 600;">77%</span>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.05); padding: 6px 8px; border-radius: 8px;">
+                            <span style="color: #94a3b8; font-size: 10px; display: block;">УФ-індекс</span>
+                            <span id="dayModalUv" style="font-weight: 600;">0 (низький)</span>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.05); padding: 6px 8px; border-radius: 8px;">
+                            <span style="color: #94a3b8; font-size: 10px; display: block;">Вітри з</span>
+                            <span id="dayModalWindDir" style="font-weight: 600;">Зх</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- КОЛОНКА НІЧ -->
+                <div style="background: rgba(255,255,255,0.06); border-radius: 14px; padding: 12px 10px;">
+                    <div style="font-size: 15px; font-weight: 600; margin-bottom: 8px; color: #38bdf8;">Ніч</div>
+                    <div style="text-align: center; margin-bottom: 8px;">
+                        <img id="nightModalIcon" src="icons/overcast.png" style="width: 42px; height: 42px; object-fit: contain;" alt="">
+                        <div id="nightModalTemp" style="font-size: 32px; font-weight: 300; margin: 4px 0;">-9°</div>
+                        <div id="nightModalCondition" style="font-size: 13px; color: #94a3b8; min-height: 32px;">Пахмуро</div>
+                    </div>
+                    <div style="font-size: 12px; display: flex; flex-direction: column; gap: 6px;">
+                        <div style="background: rgba(255,255,255,0.05); padding: 6px 8px; border-radius: 8px;">
+                            <span style="color: #94a3b8; font-size: 10px; display: block;">Опади</span>
+                            <span id="nightModalRain" style="font-weight: 600;">77%</span>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.05); padding: 6px 8px; border-radius: 8px;">
+                            <span style="color: #94a3b8; font-size: 10px; display: block;">УФ-індекс</span>
+                            <span id="nightModalUv" style="font-weight: 600;">0 (низький)</span>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.05); padding: 6px 8px; border-radius: 8px;">
+                            <span style="color: #94a3b8; font-size: 10px; display: block;">Вітри з</span>
+                            <span id="nightModalWindDir" style="font-weight: 600;">Пн-Зх</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = localStorage.getItem('meteo_lang') || 'ru';
+        let currentCityKey = localStorage.getItem('meteo_city') || 'dnipro';
+
+        // Функция закрытия стартового окна бета-версии
+        function closeBetaModal() {
+            document.getElementById('betaUpdateModal').classList.remove('open');
+        }
+
+        const translations = {
+            uk: {
+                settings: "Налаштування",
+                langTitle: "1. Мова інтерфейсу:",
+                hourlyTitle: "ПОГОДИННИЙ ПРОГНОЗ",
+                hourlyEveryday: "24 години ▼",
+                monthlyWeather: "Погода на місяць",
+                somato: "🌡️ Соматосенсорна тем...",
+                humidity: "💧 Вологість",
+                wind: "💨 Вітер",
+                uv: "☀️ УФ-індекс",
+                uvLow: "низький (0)",
+                alert: "Жовте попередження про сніг/крижану крупу",
+                details: "Детальніше",
+                precip: "ОПАДИ",
+                windTitle: "ВІТЕР (М/С)",
+                everyday: "Щодня ▼",
+                allergyTitle: "АЛЕРГІЯ",
+                allergySub: "Пил та інші алергени ▼",
+                searchPlaceholder: "Введіть першу літеру...",
+                noCity: "Населений пункт не знайдено",
+                levels: {
+                    low: { name: "низький", desc: "Рівень пилу та алергенів низький. Ризики мінімальні." },
+                    moderate: { name: "помірний", desc: "Рівень пилу та алергенів помірний. Чутливим людям варто бути уважними." },
+                    high: { name: "високий", desc: "Рівень пилу та алергенів високий. Рекомендується обмежити перебування на відкритому повітрі." },
+                    veryHigh: { name: "дуже високий", desc: "Рівень пилу та алергенів дуже високий. Вживайте заходів безпеки." },
+                    extreme: { name: "екстремальний", desc: "Рівень пилу та алергенів у приміщенні буде надзвичайно високим. Рекомендується невідкладно вжити заходів для контролю рівня пилу та алергенів у приміщенні." }
+                }
+            },
+            ru: {
+                settings: "Настройки",
+                langTitle: "1. Язык интерфейса:",
+                hourlyTitle: "ПОЧАСОВОЙ ПРОГНОЗ",
+                hourlyEveryday: "24 часа ▼",
+                monthlyWeather: "Погода на месяц",
+                somato: "🌡️ Соматосенсорная тем...",
+                humidity: "💧 Влажность",
+                wind: "💨 Ветер",
+                uv: "☀️ УФ-индекс",
+                uvLow: "низкий (0)",
+                alert: "Желтое предупреждение о снеге/ледяной крупе",
+                details: "Подробнее",
+                precip: "ОСАДКИ",
+                windTitle: "ВЕТЕР (М/С)",
+                everyday: "Ежедневно ▼",
+                allergyTitle: "АЛЛЕРГИЯ",
+                allergySub: "Пыль и другие аллергены ▼",
+                searchPlaceholder: "Введите первую букву...",
+                noCity: "Населенный пункт не найден",
+                levels: {
+                    low: { name: "низкий", desc: "Уровень пыли и аллергенов низкий. Риски минимальные." },
+                    moderate: { name: "умеренный", desc: "Уровень пыли и аллергенов умеренный. Чувствительным людям стоит быть внимательнее." },
+                    high: { name: "высокий", desc: "Уровень пыли и аллергенов высокий. Рекомендуется ограничить пребывание на открытом воздухе." },
+                    veryHigh: { name: "очень высокий", desc: "Уровень пыли и аллергенов очень высокий. Примите меры безопасности." },
+                    extreme: { name: "экстремальный", desc: "Уровень пыли и аллергенов в помещении будет чрезвычайно высоким. Рекомендуется безотлагательно принять меры для контроля уровня пыли и аллергенов." }
+                }
+            },
+            en: {
+                settings: "Settings",
+                langTitle: "1. Interface Language:",
+                hourlyTitle: "HOURLY FORECAST",
+                hourlyEveryday: "24 hours ▼",
+                monthlyWeather: "Weather for the month",
+                somato: "🌡️ Feels like...",
+                humidity: "💧 Humidity",
+                wind: "💨 Wind",
+                uv: "☀️ UV index",
+                uvLow: "low (0)",
+                alert: "Yellow warning for snow/ice pellets",
+                details: "Details",
+                precip: "PRECIPITATION",
+                windTitle: "WIND (M/S)",
+                everyday: "Daily ▼",
+                allergyTitle: "ALLERGY",
+                allergySub: "Dust & other allergens ▼",
+                searchPlaceholder: "Enter first letter...",
+                noCity: "Location not found",
+                levels: {
+                    low: { name: "low", desc: "Dust and allergen levels are low. Risks are minimal." },
+                    moderate: { name: "moderate", desc: "Dust and allergen levels are moderate. Sensitive individuals should be cautious." },
+                    high: { name: "high", desc: "Dust and allergen levels are high. Limit outdoor exposure." },
+                    veryHigh: { name: "very high", desc: "Dust and allergen levels are very high. Take safety precautions." },
+                    extreme: { name: "extreme", desc: "Indoor dust and allergen levels will be extremely high. Immediate action is recommended to control allergen levels." }
+                }
+            },
+            pl: {
+                settings: "Ustawienia",
+                langTitle: "1. Język interfejsu:",
+                hourlyTitle: "PROGNOZA GODZINOWA",
+                hourlyEveryday: "24 godziny ▼",
+                monthlyWeather: "Pogoda na miesiąc",
+                somato: "🌡️ Temperatura odcz...",
+                humidity: "💧 Wilgotność",
+                wind: "💨 Wiatr",
+                uv: "☀️ Indeks UV",
+                uvLow: "niski (0)",
+                alert: "Żółte ostrzeżenie przed śniegiem/krupą śnieżną",
+                details: "Szczegóły",
+                precip: "OPADY",
+                windTitle: "WIATR (M/С)",
+                everyday: "Codziennie ▼",
+                allergyTitle: "ALERGIA",
+                allergySub: "Pył i inne alergeny ▼",
+                searchPlaceholder: "Wpisz pierwsшую literę...",
+                noCity: "Nie znaleziono miejscowości",
+                levels: {
+                    low: { name: "niski", desc: "Poziom pyłu i alergenów jest niski. Ryzyko minimalne." },
+                    moderate: { name: "umiarkowany", desc: "Poziom umiarkowany. Osoby wrażliwe powinny zachować ostrożność." },
+                    high: { name: "wysoki", desc: "Poziom wysoki. Zaleca się ograniczenie przebywania na zewnątrz." },
+                    veryHigh: { name: "bardzo wysoki", desc: "Poziom bardzo wysoki. Podkreślone środki ostrożności." },
+                    extreme: { name: "ekstremalny", desc: "Poziom pyłu i alergenów będzie ekstremalnie wysoki. Zalecane natychmiastowe działania." }
+                }
+            },
+            galician_dialect: {
+                settings: "Налаштування",
+                langTitle: "1. Мова інтерфейсу:",
+                hourlyTitle: "ПОГОДИННИЙ ПРОГНОЗ",
+                hourlyEveryday: "24 години ▼",
+                monthlyWeather: "Погода на місяць",
+                somato: "🌡️ Наочна тем...",
+                humidity: "💧 Вологість",
+                wind: "💨 Вітер",
+                uv: "☀️ УФ-індекс",
+                uvLow: "низький (0)",
+                alert: "Попередження: сніг та крупа",
+                details: "Докладніше",
+                precip: "ОПАДИ",
+                windTitle: "ВІТЕР (М/С)",
+                everyday: "Щодня ▼",
+                allergyTitle: "АЛЕРГІЯ",
+                allergySub: "Пил та алергени ▼",
+                searchPlaceholder: "Введіть першу літеру...",
+                noCity: "Н.П. не знайдено",
+                levels: {
+                    low: { name: "низький", desc: "Безпечно, пилу мізер." },
+                    moderate: { name: "помірний", desc: "Трохи є пилку, чутливим уважніше." },
+                    high: { name: "високий", desc: "Високий алергенний фон." },
+                    veryHigh: { name: "дуже високий", desc: "Дуже багато пилу в повітрі." },
+                    extreme: { name: "екстремальний", desc: "Капець з алергенами, вживайте заходів невідкладно." }
+                }
+            }
+        };
+
+        const languagesList = [
+            { code: 'uk', label: 'Українська' },
+            { code: 'ru', label: 'Русский' },
+            { code: 'en', label: 'English' },
+            { code: 'pl', label: 'Polski' },
+            { code: 'galician_dialect', label: 'Галиччина' }
+        ];
+
+        const citiesDatabase = {
+            dnipro: {
+                uk: "Дніпро", ru: "Днепр", en: "Dnipro", pl: "Dniepr", galician_dialect: "Дніпро",
+                full: { uk: "Дніпро, Дніпровська обл.", ru: "Днепр, Днепропетровская обл.", en: "Dnipro, Dnipropetrovsk Oblast", pl: "Dniepr, obwód dniepropetrowski", galician_dialect: "Дніпро" }
+            },
+            privetne: {
+                uk: "Привітне", ru: "Приветное", en: "Privetne", pl: "Priwetnoje", galician_dialect: "Привітне",
+                full: { uk: "Привітне, Широківська громада, Запорізький район, Запорізька область", ru: "Приветное, Широковская громада, Запорожский район, Запорожская область", en: "Privetne, Zaporizhzhia Oblast", pl: "Priwetnoje, obwód zaporoski", galician_dialect: "Привітне" }
+            },
+            zaporizhzhia: {
+                uk: "Запоріжжя", ru: "Запорожье", en: "Zaporizhzhia", pl: "Zaporoże", galician_dialect: "Запоріжжя",
+                full: { uk: "Запоріжжя, Запорізька обл.", ru: "Запорожье, Запорожская обл.", en: "Zaporizhzhia, Zaporizhzhia Oblast", pl: "Zaporoże, obwód zaporoski", galician_dialect: "Запоріжжя" }
+            }
+        };
+
+        function updateAlertBannerColor() {
+            const banner = document.getElementById('alertBannerBox');
+            if (!banner) return;
+            const col = banner.getAttribute('data-color') || 'yellow';
+            banner.style.backgroundColor = `color-mix(in srgb, ${col} 15%, transparent)`;
+            banner.style.borderLeft = `4px solid ${col}`;
+            const icon = banner.querySelector('.alert-icon');
+            if (icon) icon.style.color = col;
+        }
+
+        function setLanguage(langCode) {
+            currentLang = langCode;
+            localStorage.setItem('meteo_lang', langCode);
+            closeSettings();
+            updateAllTextsAndData();
+        }
+
+        function updateAllTextsAndData() {
+            const t = translations[currentLang];
+            document.getElementById('settingsTitleText').textContent = t.settings;
+            document.getElementById('langSectionTitle').textContent = t.langTitle;
+            document.getElementById('hourlyTitleText').textContent = t.hourlyTitle;
+            document.getElementById('hourlyEverydayText').textContent = t.hourlyEveryday;
+            document.getElementById('monthlyWeatherTitle').textContent = t.monthlyWeather;
+            document.getElementById('lblSomato').textContent = t.somato;
+            document.getElementById('lblHumidity').textContent = t.humidity;
+            document.getElementById('lblWindMetric').textContent = t.wind;
+            document.getElementById('lblUv').textContent = t.uv;
+            document.getElementById('alertBannerText').textContent = t.alert;
+            document.querySelectorAll('.detailsText').forEach(el => el.textContent = t.details);
+            document.getElementById('titlePrecip').textContent = t.precip;
+            document.getElementById('titleWind').textContent = t.windTitle;
+            document.getElementById('everydayText').textContent = t.everyday;
+            document.getElementById('titleAllergy').textContent = t.allergyTitle;
+            document.getElementById('allergyStatusText').textContent = t.allergySub;
+            document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+            
+            if (citiesDatabase[currentCityKey]) {
+                document.getElementById('currentLocationName').textContent = citiesDatabase[currentCityKey][currentLang];
+            }
+
+            renderHourlyData();
+            renderDailyData();
+            renderPrecipitationData();
+            renderWindData();
+            renderAllergyData();
+            updateHeroDisplayByTime();
+        }
+
+        function openSettings() {
+            const listContainer = document.getElementById('langListContainer');
+            listContainer.innerHTML = '';
+            languagesList.forEach(lang => {
+                const isActive = currentLang === lang.code;
+                const div = document.createElement('div');
+                div.className = `lang-card ${isActive ? 'active' : ''}`;
+                div.innerHTML = `<span>${lang.label}</span><span class="lang-card-check">✓</span>`;
+                div.onclick = () => setLanguage(lang.code);
+                listContainer.appendChild(div);
+            });
+            document.getElementById('settingsPopupOverlay').classList.add('open');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsPopupOverlay').classList.remove('open');
+        }
+
+        function toggleSearch() {
+            const container = document.getElementById('searchContainer');
+            container.style.display = container.style.display === 'block' ? 'none' : 'block';
+            if (container.style.display === 'block') {
+                document.getElementById('searchInput').focus();
+            }
+        }
+
+        function handleSearch(query) {
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = '';
+            const trimmed = query.trim().toLowerCase();
+            if (!trimmed) return;
+
+            const firstLetter = trimmed[0];
+            const matchedKeys = Object.keys(citiesDatabase).filter(key => {
+                const cityName = citiesDatabase[key][currentLang].toLowerCase();
+                return cityName.startsWith(firstLetter);
+            });
+
+            const t = translations[currentLang];
+            if (matchedKeys.length === 0) {
+                resultsContainer.innerHTML = `<div class="nui-search-item" style="color:#94a3b8; cursor:default;">${t.noCity}</div>`;
+                return;
+            }
+
+            matchedKeys.forEach(key => {
+                const cityObj = citiesDatabase[key];
+                const div = document.createElement('div');
+                div.className = 'nui-search-item';
+                div.textContent = cityObj.full[currentLang] || cityObj.full.uk;
+                div.onclick = () => {
+                    currentCityKey = key;
+                    localStorage.setItem('meteo_city', key);
+                    document.getElementById('currentLocationName').textContent = cityObj[currentLang];
+                    document.getElementById('searchContainer').style.display = 'none';
+                    document.getElementById('searchInput').value = '';
+                    resultsContainer.innerHTML = '';
+                };
+                resultsContainer.appendChild(div);
+            });
+        }
+
+        function formatTemp(val) {
+            if (val === 0) return '0°';
+            return (val > 0 ? '+' + val : val) + '°';
+        }
+
+        const hourlyData = [
+            { time: "00:00", temp: -5, rain: "67%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-8°", condition: "Хмарно", icon: "overcast.png" },
+            { time: "01:00", temp: -5, rain: "77%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-8°", condition: "Хмарно", icon: "overcast.png" },
+            { time: "02:00", temp: -4, rain: "84%", uv: "0 (низький)", windDir: "Пн-Зх", windSpeed: "3 м/с", somato: "-7°", condition: "Можливий сніг", icon: "snow-light.png" },
+            { time: "03:00", temp: -4, rain: "90%", uv: "0 (низький)", windDir: "Пн-Зх", windSpeed: "3 м/с", somato: "-7°", condition: "Можливий сніг", icon: "snow-light.png" },
+            { time: "04:00", temp: -1, rain: "87%", uv: "0 (низький)", windDir: "Зх", windSpeed: "4 м/с", somato: "-5°", condition: "Сніг", icon: "sleet-light.png" },
+            { time: "05:00", temp: -3, rain: "88%", uv: "0 (низький)", windDir: "Зх", windSpeed: "3 м/с", somato: "-6°", condition: "Незначний туман та короткочасний сніг", icon: "overcast-fog.png" },
+            { time: "06:00", temp: -2, rain: "79%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-4°", condition: "Незначний сніг", icon: "snow-light.png" },
+            { time: "07:00", temp: -1, rain: "77%", uv: "1 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-3°", condition: "Переважно хмарно", icon: "overcast.png" },
+            { time: "08:00", temp: 0, rain: "68%", uv: "1 (низький)", windDir: "Пн-Сх", windSpeed: "2 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "09:00", temp: 0, rain: "55%", uv: "1 (низький)", windDir: "Сх", windSpeed: "2 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "10:00", temp: 0, rain: "30%", uv: "2 (помірний)", windDir: "Сх", windSpeed: "3 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "11:00", temp: 1, rain: "31%", uv: "2 (помірний)", windDir: "Пд-Сх", windSpeed: "3 м/с", somato: "-1°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "12:00", temp: 1, rain: "45%", uv: "2 (помірний)", windDir: "Пд-Сх", windSpeed: "2 м/с", somato: "-1°", condition: "Тепліше, мокрий сніг", icon: "sleet-light.png" },
+            { time: "13:00", temp: 1, rain: "55%", uv: "2 (помірний)", windDir: "Пд", windSpeed: "2 м/с", somato: "-1°", condition: "Хмарно, мокрий сніг", icon: "sleet-light.png" },
+            { time: "14:00", temp: 1, rain: "58%", uv: "1 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "-1°", condition: "Мокрий сніг", icon: "sleet-light.png" },
+            { time: "15:00", temp: 1, rain: "73%", uv: "1 (низький)", windDir: "Пд-Зх", windSpeed: "3 м/с", somato: "-1°", condition: "Пахмуро, без істотних опадів", icon: "snow-light.png" },
+            { time: "16:00", temp: 0, rain: "77%", uv: "0 (низький)", windDir: "Зх", windSpeed: "2 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "17:00", temp: -1, rain: "77%", uv: "0 (низький)", windDir: "Зх", windSpeed: "2 м/с", somato: "-3°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "18:00", temp: -1, rain: "77%", uv: "0 (низький)", windDir: "Пн-Зх", windSpeed: "2 м/с", somato: "-3°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "19:00", temp: -1, rain: "66%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-3°", condition: "Прохолодно, Невеликий снігопад", icon: "snow-heavy.png" },
+            { time: "20:00", temp: -2, rain: "63%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-4°", condition: "Хмарно", icon: "overcast.png" },
+            { time: "21:00", temp: -2, rain: "59%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-4°", condition: "Хмарно", icon: "overcast.png" },
+            { time: "22:00", temp: -3, rain: "58%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-5°", condition: "Хмарно", icon: "overcast.png" },
+            { time: "23:00", temp: -3, rain: "57%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-5°", condition: "Хмарно", icon: "overcast.png" },
+            { time: "00:00", temp: -3, rain: "56%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-5°", condition: "Хмарно", icon: "overcast.png" }
+        ];
+
+        function updateHeroDisplayByTime() {
+            const now = new Date();
+            const currentHour = now.getHours();
+            const hourIndex = currentHour < hourlyData.length ? currentHour : 0;
+            const item = hourlyData[hourIndex];
+
+            if (!item) return;
+
+            document.getElementById('heroIcon').src = `icons/${item.icon}`;
+            document.getElementById('heroTemp').textContent = formatTemp(item.temp);
+            document.getElementById('heroCondition').textContent = item.condition;
+            document.getElementById('heroSomato').textContent = item.somato;
+            document.getElementById('heroRain').textContent = item.rain;
+            document.getElementById('heroWind').textContent = `${item.windDir} • ${item.windSpeed}`;
+            document.getElementById('heroUv').textContent = item.uv;
+
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const timeStr = `${hours}:${minutes}`;
+            document.getElementById('heroTimeDisplay').innerHTML = `${timeStr}<br>${timeStr}`;
+        }
+
+        function renderHourlyData() {
+            const container = document.getElementById('hourlyInnerContainer');
+            const svg = document.getElementById('hourlyChartSvg');
+            if (!container || !svg) return;
+
+            const temps = hourlyData.map(d => d.temp);
+            const maxTemp = Math.max(...temps);
+            const minTemp = Math.min(...temps);
+            const tempRange = maxTemp - minTemp || 1;
+
+            let maxHighlighted = false;
+            let minHighlighted = false;
+            const svgHTML = svg.outerHTML;
+            let htmlContent = '';
+            
+            hourlyData.forEach((item, index) => {
+                let tempClass = 'temp';
+                if (item.temp === maxTemp && !maxHighlighted) {
+                    tempClass += ' temp-badge max';
+                    maxHighlighted = true;
+                } else if (item.temp === minTemp && !minHighlighted) {
+                    tempClass += ' temp-badge min';
+                    minHighlighted = true;
+                }
+
+                const normalized = (item.temp - minTemp) / tempRange;
+                const topOffset = 100 - (normalized * 20);
+                const precipIcon = item.temp >= 0 ? "💧" : "❄️";
+
+                htmlContent += `
+                    <div class="nui-hourly-item" onclick="openHourlyModal(${index})">
+                        <div class="time">${item.time}</div>
+                        <div class="icon"><img src="icons/${item.icon}" alt="icon"></div>
+                        <div class="rain">${precipIcon}${item.rain}</div>
+                        <div class="temp-wrap" style="top: ${topOffset}px;">
+                            <div class="${tempClass}">${formatTemp(item.temp)}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            htmlContent += svgHTML;
+            container.innerHTML = htmlContent;
+
+            setTimeout(() => {
+                const svgEl = document.getElementById('hourlyChartSvg');
+                const path = document.getElementById('chartPath');
+                const inner = document.getElementById('hourlyInnerContainer');
+                if (!svgEl || !path || !inner) return;
+
+                const items = inner.querySelectorAll('.nui-hourly-item');
+                const totalWidth = inner.scrollWidth;
+                svgEl.setAttribute('width', totalWidth);
+                svgEl.setAttribute('viewBox', `0 0 ${totalWidth} 50`);
+
+                const points = [];
+                for (let i = 0; i < hourlyData.length; i++) {
+                    const item = items[i];
+                    if (!item || !item.offsetLeft) continue;
+                    const x = item.offsetLeft + item.offsetWidth / 2;
+                    const normalized = (hourlyData[i].temp - minTemp) / tempRange;
+                    const y = 40 - (normalized * 16);
+                    points.push({ x, y });
+                }
+
+                if (points.length === 0) return;
+                path.setAttribute('d', createCatmullRomPath(points));
+            }, 50);
+        }
+
+        function openHourlyModal(index) {
+            const item = hourlyData[index];
+            if (!item) return;
+            document.getElementById('hourlyModalTime').textContent = item.time;
+            document.getElementById('hourlyModalIcon').src = `icons/${item.icon}`;
+            document.getElementById('hourlyModalTemp').textContent = formatTemp(item.temp);
+            document.getElementById('hourlyModalCondition').textContent = item.condition;
+            document.getElementById('hourlyModalRain').textContent = item.rain;
+            document.getElementById('hourlyModalUv').textContent = item.uv;
+            document.getElementById('hourlyModalWindDir').textContent = item.windDir;
+            document.getElementById('hourlyModalWindSpeed').textContent = item.windSpeed;
+            document.getElementById('hourlyModalSomato').textContent = item.somato;
+            document.getElementById('hourlyModalOverlay').classList.add('open');
+        }
+
+        function closeHourlyModal() {
+            document.getElementById('hourlyModalOverlay').classList.remove('open');
+        }
+
+        const dailyForecastData = [
+            { dayStr: "Сьогодні", month: "12", dayNum: 9, dayTemp: 1, dayCondition: "Пахмуро, сніг", dayRain: "78%", dayUv: "1 (низький)", dayWindDir: "Пн", dayIcon: "snow.png", nightTemp: -3, nightCondition: "Прохолодно, можливий сніг", nightRain: "66%", nightUv: "0 (низький)", nightWindDir: "Пн", nightIcon: "snow-light.png" },
+            { dayStr: "чт", month: "12", dayNum: 10, dayTemp: -1, dayCondition: "Неочікуванний короткочасний сніг", dayRain: "65%", dayUv: "1 (низький)", dayWindDir: "Пн-Сх", dayIcon: "snow-light.png", nightTemp: -9, nightCondition: "Часом хмарно з переходом у переважну хмарність", nightRain: "48%", nightUv: "0 (низький)", nightWindDir: "Пн", nightIcon: "cloudy.png" },
+            { dayStr: "пт", month: "12", dayNum: 11, dayTemp: 0, dayCondition: "Хмарно", dayRain: "25%", dayUv: "1 (низький)", dayWindDir: "Пд-Сх", dayIcon: "overcast.png", nightTemp: 0, nightCondition: "Хмарно, невеликий сніг", nightRain: "58%", nightUv: "0 (низький)", nightWindDir: "Пд", nightIcon: "snow-light.png" },
+            { dayStr: "сб", month: "12", dayNum: 12, dayTemp: 4, dayCondition: "Можливий дощ або мокрий сніг", dayRain: "59%", dayUv: "0 (низький)", dayWindDir: "Пд", dayIcon: "rain-med.png", nightTemp: -6, nightCondition: "Снігопад який вщухає", nightRain: "89%", nightUv: "0 (низький)", nightWindDir: "Пн-Зх", nightIcon: "snow-heavy.png" },
+            { dayStr: "нд", month: "12", dayNum: 13, dayTemp: -1, dayCondition: "Прояснення", dayRain: "15%", dayUv: "2 (низький)", dayWindDir: "Зх", dayIcon: "cloudy-sun.png", nightTemp: -5, nightCondition: "Безхмарно", nightRain: "0%", nightUv: "0 (низький)", nightWindDir: "Пн", nightIcon: "clear.png" },
+            { dayStr: "пн", month: "12", dayNum: 14, dayTemp: 1, dayCondition: "Крижана мряка", dayRain: "68%", dayUv: "1 (низький)", dayWindDir: "Пд", dayIcon: "sleet.png", nightTemp: -1, nightCondition: "Трохи снігу", nightRain: "58%", nightUv: "0 (низький)", nightWindDir: "Пд-Пд", nightIcon: "snow-light.png" },
+            { dayStr: "вт", month: "12", dayNum: 15, dayTemp: 0, dayCondition: "Трошки снігу", dayRain: "56%", dayUv: "1 (низький)", dayWindDir: "Зх", dayIcon: "snow.png", nightTemp: -6, nightCondition: "Можливий сніг", nightRain: "55%", nightUv: "0 (низький)", nightWindDir: "Зх", nightIcon: "snow-light.png" },
+            { dayStr: "ср", month: "12", dayNum: 16, dayTemp: -3, dayCondition: "Холодніше, хмарно", dayRain: "7%", dayUv: "1 (низький)", dayWindDir: "Пн", dayIcon: "cloudy.png", nightTemp: -8, nightCondition: "Хмарно", nightRain: "4%", nightUv: "0 (низький)", nightWindDir: "Пн", nightIcon: "cloudy.png" },
+            { dayStr: "чт", month: "12", dayNum: 17, dayTemp: -2, dayCondition: "Спочатку малохмарно, потім захмуриться", dayRain: "0%", dayUv: "1 (низький)", dayWindDir: "Пд-Зх", dayIcon: "cloudy.png", nightTemp: -4, nightCondition: "Ясно", nightRain: "1%", nightUv: "0 (низький)", nightWindDir: "Пд", nightIcon: "clear.png" },
+            { dayStr: "пт", month: "12", dayNum: 18, dayTemp: 1, dayCondition: "Пахмуро", dayRain: "2%", dayUv: "1 (низький)", dayWindDir: "Пд", dayIcon: "overcast.png", nightTemp: -1, nightCondition: "Пахмуро", nightRain: "1%", nightUv: "0 (низький)", nightWindDir: "Пд-Сх", nightIcon: "overcast.png" },
+            { dayStr: "сб", month: "12", dayNum: 19, dayTemp: 2, dayCondition: "Дощ", dayRain: "68%", dayUv: "1 (низький)", dayWindDir: "Пд-Сх", dayIcon: "rain-heavy.png", nightTemp: -1, nightCondition: "Переважно хмарно", nightRain: "53%", nightUv: "0 (низький)", nightWindDir: "Пд-Зх", nightIcon: "overcast.png" },
+            { dayStr: "нд", month: "12", dayNum: 20, dayTemp: 3, dayCondition: "Тепліше, Ясно", dayRain: "0%", dayUv: "3 (низький)", dayWindDir: "Пд", dayIcon: "clear.png", nightTemp: 0, nightCondition: "Місяц у серпанку", nightRain: "1%", nightUv: "0 (низький)", nightWindDir: "Пд-Сх", nightIcon: "clear-fog.png" },
+            { dayStr: "пн", month: "12", dayNum: 21, dayTemp: 2, dayCondition: "Прояснення", dayRain: "48%", dayUv: "1 (низький)", dayWindDir: "Пд-Зх", dayIcon: "cloudy.png", nightTemp: 0, nightCondition: "Пахмуро", nightRain: "25%", nightUv: "0 (низький)", nightWindDir: "Зх", nightIcon: "overcast.png" },
+            { dayStr: "вт", month: "12", dayNum: 22, dayTemp: 0, dayCondition: "Безхмарно", dayRain: "39%", dayUv: "1 (низький)", dayWindDir: "Зх-Пн", dayIcon: "clear.png", nightTemp: -7, nightCondition: "Малохмарно", nightRain: "24%", nightUv: "0 (низький)", nightWindDir: "Пн", nightIcon: "cloudy-sun.png" },
+            { dayStr: "ср", month: "12", dayNum: 23, dayTemp: 1, dayCondition: "Хмарно", dayRain: "21%", dayUv: "1 (низький)", dayWindDir: "Пн", dayIcon: "overcast.png", nightTemp: -8, nightCondition: "Пахмуро", nightRain: "19%", nightUv: "0 (низький)", nightWindDir: "Пн-Сх", nightIcon: "overcast.png" },
+            { dayStr: "чт", month: "12", dayNum: 24, dayTemp: -3, dayCondition: "Хмарно", dayRain: "57%", dayUv: "1 (низький)", dayWindDir: "Пн", dayIcon: "cloudy.png", nightTemp: -11, nightCondition: "Холодно, снігопад", nightRain: "86%", nightUv: "0 (низький)", nightWindDir: "Пн", nightIcon: "snow-heavy.png" },
+            { dayStr: "пт", month: "12", dayNum: 25, dayTemp: -6, dayCondition: "Снігопад", dayRain: "93%", dayUv: "1 (низький)", dayWindDir: "Пн", dayIcon: "snow-heavy.png", nightTemp: -13, nightCondition: "Дуже холодно та сильний сніг", nightRain: "100%", nightUv: "0 (низький)", nightWindDir: "Пн-Сх", nightIcon: "snow-heavy.png" },
+            { dayStr: "сб", month: "12", dayNum: 26, dayTemp: -2, dayCondition: "Сонце у серпанку", dayRain: "22%", dayUv: "2 (низький)", dayWindDir: "Пн", dayIcon: "clear-fog.png", nightTemp: -8, nightCondition: "Сніг", nightRain: "58%", nightUv: "1 (низький)", nightWindDir: "Пн", nightIcon: "snow.png" },
+            { dayStr: "нд", month: "12", dayNum: 27, dayTemp: -5, dayCondition: "Хмарно", dayRain: "16%", dayUv: "1 (низький)", dayWindDir: "Пн-Зх", dayIcon: "overcast.png", nightTemp: -12, nightCondition: "Можливий сніг", nightRain: "73%", nightUv: "0 (низький)", nightWindDir: "Пн-Зх", nightIcon: "snow-light.png" },
+            { dayStr: "пн", month: "12", dayNum: 28, dayTemp: -3, dayCondition: "Невеликий сніг", dayRain: "58%", dayUv: "0 (низький)", dayWindDir: "Пн", dayIcon: "snow-light.png", nightTemp: -6, nightCondition: "Незначний сніг", nightRain: "77%", nightUv: "0 (низький)", nightWindDir: "Зх", nightIcon: "snow-light.png" },
+            { dayStr: "вт", month: "12", dayNum: 29, dayTemp: -7, dayCondition: "Малохмарно, Прохолодно", dayRain: "29%", dayUv: "1 (низький)", dayWindDir: "Зх-Пн", dayIcon: "cloudy-sun.png", nightTemp: -14, nightCondition: "Пахмуро", nightRain: "11%", nightUv: "0 (низький)", nightWindDir: "Зх-Пн", nightIcon: "overcast.png" },
+            { dayStr: "ср", month: "12", dayNum: 30, dayTemp: -9, dayCondition: "Изморозь, Дуже холодно, Безхмарно", dayRain: "56%", dayUv: "1 (низький)", dayWindDir: "Пн-Сх", dayIcon: "clear.png", nightTemp: -16, nightCondition: "Малохмарно", nightRain: "1%", nightUv: "0 (низький)", nightWindDir: "Пн-Зх", nightIcon: "cloudy-sun.png" },
+            { dayStr: "чт", month: "12", dayNum: 31, dayTemp: -11, dayCondition: "Снігопад та прояснення", dayRain: "87%", dayUv: "2 (низький)", dayWindDir: "Пн-Сх", dayIcon: "c-snow-heavy.png", nightTemp: -11, nightCondition: "Ясно", nightRain: "0%", nightUv: "0 (низький)", nightWindDir: "Сх", nightIcon: "cloudy-sun.png" },
+            { dayStr: "пт", month: "1",  dayNum: 1,  dayTemp: -4, dayCondition: "Снігопад, який до дня скінчиться", dayRain: "67%", dayUv: "1 (низький)", dayWindDir: "Сх", dayIcon: "c-snow-heavy.png", nightTemp: -2, nightCondition: "Хмарно", nightRain: "63%", nightUv: "0 (низький)", nightWindDir: "Пн", nightIcon: "overcast.png" },
+            { dayStr: "сб", month: "1",  dayNum: 2,  dayTemp: -6, dayCondition: "Хмарно", dayRain: "44%", dayUv: "1 (низький)", dayWindDir: "Пд-Сх", dayIcon: "overcast.png", nightTemp: -4, nightCondition: "Хмарно", nightRain: "9%", nightUv: "0 (низький)", nightWindDir: "Пд", nightIcon: "overcast.png" },
+            { dayStr: "нд", month: "1",  dayNum: 3,  dayTemp: -1, dayCondition: "Хмарно, незначний сніг", dayRain: "57%", dayUv: "1 (низький)", dayWindDir: "Пд", dayIcon: "snow-light.png", nightTemp: -1, nightCondition: "Хмарно", nightRain: "46%", nightUv: "0 (низький)", nightWindDir: "Пд-Зх", nightIcon: "overcast.png" },
+            { dayStr: "пн", month: "1",  dayNum: 4,  dayTemp: 0, dayCondition: "Тепліше, Ясно", dayRain: "1%", dayUv: "1 (низький)", dayWindDir: "Зх", dayIcon: "clear.png", nightTemp: -3, nightCondition: "Хмарно", nightRain: "7%", nightUv: "0 (низький)", nightWindDir: "Зх-Пн", nightIcon: "overcast.png" },
+            { dayStr: "вт", month: "1",  dayNum: 5,  dayTemp: -6, dayCondition: "Ясно, можливий незначний сніг або льодяний дощ", dayRain: "56%", dayUv: "1 (низький)", dayWindDir: "Пн", dayIcon: "clear-snow-light.png", nightTemp: -10, nightCondition: "Ясно", nightRain: "1%", nightUv: "0 (низький)", nightWindDir: "Пн-Сх", nightIcon: "clear.png" }
+        ];
+
+        function renderDailyData() {
+            const container = document.getElementById('dailyInnerContainer');
+            const svg = document.getElementById('dailyChartSvg');
+            if (!container || !svg) return;
+
+            const svgHTML = svg.outerHTML;
+            let htmlContent = '';
+
+            dailyForecastData.forEach((item, index) => {
+                const dayName = item.dayStr;
+                const topPrecipIcon = item.dayTemp >= 0 ? "💧" : "❄️";
+                const bottomPrecipIcon = item.nightTemp >= 0 ? "💧" : "❄️";
+                const formattedDayNum = item.dayNum < 10 ? '0' + item.dayNum : item.dayNum;
+
+                htmlContent += `
+                    <div class="daily-item" onclick="openDailyModal(${index})">
+                        <div class="day">${dayName}</div>
+                        <div class="date">${item.month}/${formattedDayNum}</div>
+                        <div class="top-icon"><img src="icons/${item.dayIcon}" alt="icon"></div>
+                        <div class="top-rain">${topPrecipIcon}${item.dayRain}</div>
+                        <div class="bottom-icon"><img src="icons/${item.nightIcon}" alt="icon"></div>
+                        <div class="bottom-rain">${bottomPrecipIcon}${item.nightRain}</div>
+                    </div>
+                `;
+            });
+
+            htmlContent += svgHTML;
+            container.innerHTML = htmlContent;
+
+            setTimeout(() => {
+                const svgEl = document.getElementById('dailyChartSvg');
+                const maxPath = document.getElementById('dailyMaxPath');
+                const minPath = document.getElementById('dailyMinPath');
+                const areaPath = document.getElementById('dailyAreaPath');
+                const maxDotsGroup = document.getElementById('maxDotsGroup');
+                const minDotsGroup = document.getElementById('minDotsGroup');
+                const maxLabelsGroup = document.getElementById('maxLabels');
+                const minLabelsGroup = document.getElementById('minLabels');
+                const inner = document.getElementById('dailyInnerContainer');
+                
+                if (!svgEl || !inner) return;
+
+                const items = inner.querySelectorAll('.daily-item');
+                const totalWidth = inner.scrollWidth;
+                svgEl.setAttribute('width', totalWidth);
+                svgEl.setAttribute('viewBox', `0 0 ${totalWidth} 124`);
+
+                const maxs = dailyForecastData.map(d => d.dayTemp);
+                const mins = dailyForecastData.map(d => d.nightTemp);
+                const absMax = Math.max(...maxs, ...mins);
+                const absMin = Math.min(...maxs, ...mins);
+                const range = absMax - absMin || 1;
+
+                const maxPoints = [];
+                const minPoints = [];
+                maxDotsGroup.innerHTML = '';
+                minDotsGroup.innerHTML = '';
+                maxLabelsGroup.innerHTML = '';
+                minLabelsGroup.innerHTML = '';
+
+                items.forEach((item, i) => {
+                    const x = item.offsetLeft + item.offsetWidth / 2;
+                    const maxVal = dailyForecastData[i].dayTemp;
+                    const minVal = dailyForecastData[i].nightTemp;
+
+                    const yMax = 20 + ((absMax - maxVal) / range) * 65;
+                    const yMin = 20 + ((absMax - minVal) / range) * 65;
+
+                    maxPoints.push({ x, y: yMax });
+                    minPoints.push({ x, y: yMin });
+
+                    const maxDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    maxDot.setAttribute("cx", x); maxDot.setAttribute("cy", yMax); maxDot.setAttribute("r", "3.5");
+                    maxDot.setAttribute("fill", "#ec4899"); maxDot.setAttribute("stroke", "#0d1b2a"); maxDot.setAttribute("stroke-width", "1.5");
+                    maxDotsGroup.appendChild(maxDot);
+
+                    const minDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    minDot.setAttribute("cx", x); minDot.setAttribute("cy", yMin); minDot.setAttribute("r", "3.5");
+                    minDot.setAttribute("fill", "#38bdf8"); minDot.setAttribute("stroke", "#0d1b2a"); minDot.setAttribute("stroke-width", "1.5");
+                    minDotsGroup.appendChild(minDot);
+
+                    const textMax = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    textMax.setAttribute("x", x); textMax.setAttribute("y", yMax - 6);
+                    textMax.setAttribute("fill", "#ffffff"); textMax.setAttribute("font-size", "11px"); textMax.setAttribute("text-anchor", "middle");
+                    textMax.innerHTML = `<tspan fill="#f43f5e">↑</tspan>${formatTemp(maxVal)}`;
+                    maxLabelsGroup.appendChild(textMax);
+
+                    const textMin = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    textMin.setAttribute("x", x); textMin.setAttribute("y", yMin + 18);
+                    textMin.setAttribute("fill", "#94a3b8"); textMin.setAttribute("font-size", "11px"); textMin.setAttribute("text-anchor", "middle");
+                    textMin.innerHTML = `<tspan fill="#38bdf8">↓</tspan>${formatTemp(minVal)}`;
+                    minLabelsGroup.appendChild(textMin);
+                });
+
+                if (maxPoints.length === 0) return;
+                const dMax = createCatmullRomPath(maxPoints);
+                const dMin = createCatmullRomPath(minPoints);
+                maxPath.setAttribute('d', dMax);
+                minPath.setAttribute('d', dMin);
+
+                let dArea = dMax;
+                for (let i = minPoints.length - 1; i >= 0; i--) {
+                    dArea += (i === minPoints.length - 1 ? ` L ${minPoints[i].x} ${minPoints[i].y}` : ` ${minPoints[i].x} ${minPoints[i].y}`);
+                }
+                dArea += ' Z';
+                areaPath.setAttribute('d', dArea);
+            }, 50);
+        }
+
+        function openDailyModal(index) {
+            const item = dailyForecastData[index];
+            if (!item) return;
+
+            const formattedDayNum = item.dayNum < 10 ? '0' + item.dayNum : item.dayNum;
+            document.getElementById('dailyModalTitle').textContent = `${item.month}/${formattedDayNum} (${item.dayStr})`;
+
+            document.getElementById('dayModalIcon').src = `icons/${item.dayIcon}`;
+            document.getElementById('dayModalTemp').textContent = formatTemp(item.dayTemp);
+            document.getElementById('dayModalCondition').textContent = item.dayCondition;
+            document.getElementById('dayModalRain').textContent = item.dayRain;
+            document.getElementById('dayModalUv').textContent = item.dayUv;
+            document.getElementById('dayModalWindDir').textContent = item.dayWindDir;
+
+            document.getElementById('nightModalIcon').src = `icons/${item.nightIcon}`;
+            document.getElementById('nightModalTemp').textContent = formatTemp(item.nightTemp);
+            document.getElementById('nightModalCondition').textContent = item.nightCondition;
+            document.getElementById('nightModalRain').textContent = item.nightRain;
+            document.getElementById('nightModalUv').textContent = item.nightUv;
+            document.getElementById('nightModalWindDir').textContent = item.nightWindDir;
+
+            document.getElementById('dailyModalOverlay').classList.add('open');
+        }
+
+        function closeDailyModal() {
+            document.getElementById('dailyModalOverlay').classList.remove('open');
+        }
+
+        function renderPrecipitationData() {
+            const container = document.getElementById('precipInnerContainer');
+            if (!container) return;
+
+            let htmlContent = '';
+            dailyForecastData.forEach((item) => {
+                const dayName = item.dayStr;
+                const precipVal = parseInt(item.dayRain) || 20;
+                const barHeight = Math.max(4, Math.round((precipVal / 100) * 50));
+                const formattedDayNum = item.dayNum < 10 ? '0' + item.dayNum : item.dayNum;
+                htmlContent += `
+                    <div class="precip-col">
+                        <div class="precip-pct">${precipVal}%</div>
+                        <div class="precip-bar-container">
+                            <div class="precip-bar" style="height: ${barHeight}px;"></div>
+                        </div>
+                        <div class="day">${dayName}</div>
+                        <div class="date">${item.month}/${formattedDayNum}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = htmlContent;
+        }
+
+        const windData = [
+            { day: "Сьогодні", date: "12/09", speed: 10, dir: "Зх", arrow: "-" },
+            { day: "чт", date: "12/10", speed: 9, dir: "Зх", arrow: "-" },
+            { day: "пт", date: "12/11", speed: 8, dir: "Пд-Сх", arrow: "-" },
+            { day: "сб", date: "12/12", speed: 8, dir: "Пд", arrow: "-" },
+            { day: "нд", date: "12/13", speed: 5, dir: "Зх", arrow: "-" },
+            { day: "пн", date: "12/14", speed: 3, dir: "Пн", arrow: "-" },
+            { day: "вт", date: "12/15", speed: 10, dir: "Пд", arrow: "-" }
+        ];
+
+        function renderWindData() {
+            const container = document.getElementById('windInnerContainer');
+            const svg = document.getElementById('windChartSvg');
+            if (!container || !svg) return;
+
+            const svgHTML = svg.outerHTML;
+            let htmlContent = '';
+
+            windData.forEach(item => {
+                htmlContent += `
+                    <div class="wind-item">
+                        <div class="wind-dir-text">${item.dir}</div>
+                        <div class="wind-arrow">${item.arrow}</div>
+                        <div class="day">${item.day}</div>
+                        <div class="date">${item.date}</div>
+                    </div>
+                `;
+            });
+
+            htmlContent += svgHTML;
+            container.innerHTML = htmlContent;
+
+            setTimeout(() => {
+                const svgEl = document.getElementById('windChartSvg');
+                const path = document.getElementById('windPath');
+                const dotsGroup = document.getElementById('windDotsGroup');
+                const labelsGroup = document.getElementById('windLabels');
+                const inner = document.getElementById('windInnerContainer');
+
+                if (!svgEl || !path || !inner) return;
+
+                const items = inner.querySelectorAll('.wind-item');
+                const totalWidth = inner.scrollWidth;
+                svgEl.setAttribute('width', totalWidth);
+                svgEl.setAttribute('viewBox', `0 0 ${totalWidth} 55`);
+
+                const speeds = windData.map(d => d.speed);
+                const maxSpeed = Math.max(...speeds);
+                const minSpeed = Math.min(...speeds);
+                const speedRange = maxSpeed - minSpeed || 1;
+
+                const points = [];
+                labelsGroup.innerHTML = '';
+                dotsGroup.innerHTML = '';
+
+                items.forEach((item, i) => {
+                    const x = item.offsetLeft + item.offsetWidth / 2;
+                    const val = windData[i].speed;
+                    const y = 35 - ((val - minSpeed) / speedRange) * 15;
+                    points.push({ x, y });
+
+                    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    dot.setAttribute("cx", x); dot.setAttribute("cy", y); dot.setAttribute("r", "3.5");
+                    dot.setAttribute("fill", "#38bdf8"); dot.setAttribute("stroke", "#0d1b2a"); dot.setAttribute("stroke-width", "1.5");
+                    dotsGroup.appendChild(dot);
+
+                    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("x", x); text.setAttribute("y", y - 6);
+                    text.setAttribute("fill", "#ffffff"); text.setAttribute("font-size", "11px"); text.setAttribute("text-anchor", "middle");
+                    text.textContent = val;
+                    labelsGroup.appendChild(text);
+                });
+
+                if (points.length === 0) return;
+                path.setAttribute('d', createCatmullRomPath(points));
+            }, 50);
+        }
+
+        const allergyData = [
+            { day: "Сьогодні", date: "12/09", index: 5 },
+            { day: "чт", date: "12/10", index: 15 },
+            { day: "пт", date: "12/11", index: 28 },
+            { day: "сб", date: "12/12", index: 8 },
+            { day: "нд", date: "12/13", index: 38 },
+            { day: "пн", date: "12/14", index: 55 },
+            { day: "вт", date: "12/15", index: 18 }
+        ];
+
+        function getAllergyLevelInfo(index) {
+            const t = translations[currentLang].levels;
+            if (index <= 10) return { ...t.low, color: "#22c55e" };
+            if (index <= 21) return { ...t.moderate, color: "#eab308" };
+            if (index <= 33) return { ...t.high, color: "#f97316" };
+            if (index <= 44) return { ...t.veryHigh, color: "#ef4444" };
+            return { ...t.extreme, color: "#a855f7" };
+        }
+
+        function showAllergyDayInfo(index) {
+            const info = getAllergyLevelInfo(allergyData[index].index);
+            document.getElementById('popupLevelTitle').textContent = info.name;
+            document.getElementById('popupLevelText').textContent = info.desc;
+            document.getElementById('allergyPopupOverlay').classList.add('open');
+        }
+
+        function openAllergyInfoDirect() {
+            showAllergyDayInfo(5); 
+        }
+
+        function closeAllergyPopup() {
+            document.getElementById('allergyPopupOverlay').classList.remove('open');
+        }
+
+        function renderAllergyData() {
+            const container = document.getElementById('allergyInnerContainer');
+            const svg = document.getElementById('allergyChartSvg');
+            if (!container || !svg) return;
+
+            const svgHTML = svg.outerHTML;
+            let htmlContent = '';
+
+            allergyData.forEach((item, index) => {
+                htmlContent += `
+                    <div class="allergy-item" onclick="showAllergyDayInfo(${index})">
+                        <div class="day">${item.day}</div>
+                        <div class="date">${item.date}</div>
+                    </div>
+                `;
+            });
+
+            htmlContent += svgHTML;
+            container.innerHTML = htmlContent;
+
+            setTimeout(() => {
+                const svgEl = document.getElementById('allergyChartSvg');
+                const linePath = document.getElementById('allergyLinePath');
+                const dotsGroup = document.getElementById('allergyDotsGroup');
+                const lineGrad = document.getElementById('allergyLineGrad');
+                const inner = document.getElementById('allergyInnerContainer');
+
+                if (!svgEl || !linePath || !dotsGroup || !inner) return;
+
+                const items = inner.querySelectorAll('.allergy-item');
+                const totalWidth = inner.scrollWidth;
+                svgEl.setAttribute('width', totalWidth);
+                svgEl.setAttribute('viewBox', `0 0 ${totalWidth} 75`);
+
+                lineGrad.innerHTML = '';
+                allergyData.forEach((item, i) => {
+                    const offset = (i / (allergyData.length - 1)) * 100;
+                    const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+                    stop.setAttribute("offset", `${offset}%`);
+                    const info = getAllergyLevelInfo(item.index);
+                    stop.setAttribute("stop-color", info.color);
+                    lineGrad.appendChild(stop);
+                });
+
+                const points = [];
+                dotsGroup.innerHTML = '';
+
+                items.forEach((item, i) => {
+                    const x = item.offsetLeft + item.offsetWidth / 2;
+                    const val = allergyData[i].index;
+                    const y = 60 - ((val - 1) / 54) * 45;
+                    points.push({ x, y });
+
+                    const info = getAllergyLevelInfo(val);
+                    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    dot.setAttribute("cx", x); dot.setAttribute("cy", y); dot.setAttribute("r", "3.5");
+                    dot.setAttribute("fill", info.color); dot.setAttribute("stroke", "#0d1b2a"); dot.setAttribute("stroke-width", "1.5");
+                    dotsGroup.appendChild(dot);
+                });
+
+                if (points.length === 0) return;
+                linePath.setAttribute('d', createCatmullRomPath(points));
+            }, 50);
+        }
+
+        function createCatmullRomPath(points) {
+            let d = `M ${points[0].x} ${points[0].y}`;
+            for (let i = 0; i < points.length - 1; i++) {
+                const p0 = i > 0 ? points[i - 1] : points[0];
+                const p1 = points[i];
+                const p2 = points[i + 1];
+                const p3 = i < points.length - 2 ? points[i + 2] : p2;
+
+                const cp1x = p1.x + (p2.x - p0.x) / 6;
+                const cp1y = p1.y + (p2.y - p0.y) / 6;
+                const cp2x = p2.x - (p3.x - p1.x) / 6;
+                const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+                d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+            }
+            return d;
+        }
+
+        function initScrollListeners() {
+            ['hourlyScroll', 'dailyScroll', 'precipScroll', 'windScroll', 'allergyScroll'].forEach(id => {
+                const slider = document.getElementById(id);
+                if (!slider) return;
+                slider.addEventListener('wheel', (e) => {
+                    if (e.deltaY !== 0) {
+                        e.preventDefault();
+                        slider.scrollLeft += e.deltaY;
+                    }
+                }, { passive: false });
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            updateAllTextsAndData();
+            initScrollListeners();
+            updateAlertBannerColor();
+            
+            updateHeroDisplayByTime();
+
+            setInterval(() => {
+                updateHeroDisplayByTime();
+            }, 60000);
+        });
+    </script>
+</body>
+</html>
