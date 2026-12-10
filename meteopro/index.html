@@ -470,7 +470,7 @@
 
         <div class="nui-metrics-grid">
             <div class="nui-metric-card">
-                <div class="nui-metric-label" id="lblSomato">🌡️ Соматосенсорна тем...</div>
+                <div class="nui-metric-label" id="lblSomato">🌡️ Відчувається як...</div>
                 <div class="nui-metric-value" id="heroSomato">-3°</div>
             </div>
             <div class="nui-metric-card">
@@ -658,7 +658,7 @@
                     <div id="hourlyModalWindSpeed" style="font-weight: 600; font-size: 15px;">2 м/с</div>
                 </div>
                 <div style="background: rgba(255,255,255,0.08); padding: 10px; border-radius: 10px; grid-column: span 2;">
-                    <div style="color: #94a3b8; font-size: 11px; margin-bottom: 2px;">Соматосенсорна температура</div>
+                    <div style="color: #94a3b8; font-size: 11px; margin-bottom: 2px;">Відчувається як</div>
                     <div id="hourlyModalSomato" style="font-weight: 600; font-size: 15px;">-4°</div>
                 </div>
             </div>
@@ -744,7 +744,7 @@
                 hourlyTitle: "ПОГОДИННИЙ ПРОГНОЗ",
                 hourlyEveryday: "24 години ▼",
                 monthlyWeather: "Погода на місяць",
-                somato: "🌡️ Соматосенсорна тем...",
+                somato: "🌡️ Відчувається як...",
                 humidity: "💧 Вологість",
                 wind: "💨 Вітер",
                 uv: "☀️ УФ-індекс",
@@ -772,7 +772,7 @@
                 hourlyTitle: "ПОЧАСОВОЙ ПРОГНОЗ",
                 hourlyEveryday: "24 часа ▼",
                 monthlyWeather: "Погода на месяц",
-                somato: "🌡️ Соматосенсорная тем...",
+                somato: "🌡️ Відчувається як...",
                 humidity: "💧 Влажность",
                 wind: "💨 Ветер",
                 uv: "☀️ УФ-индекс",
@@ -1186,7 +1186,7 @@
             { dayStr: "ср", month: "1",  dayNum: 6,  dayTemp: -1, dayCondition: "Снігопади, Пахмуро", dayRain: "79%", dayUv: "1 (низький)", dayWindDir: "Пн-Сх", dayIcon: "snow-heavy.png", nightTemp: -6, nightCondition: "Ясно", nightRain: "1%", nightUv: "0 (низький)", nightWindDir: "Пн-Сх", nightIcon: "clear.png" }
         ];
 
-        function renderDailyData() {
+      function renderDailyData() {
             const container = document.getElementById('dailyInnerContainer');
             const svg = document.getElementById('dailyChartSvg');
             if (!container || !svg) return;
@@ -1230,14 +1230,9 @@
 
                 const items = inner.querySelectorAll('.daily-item');
                 const totalWidth = inner.scrollWidth;
+                
                 svgEl.setAttribute('width', totalWidth);
-                svgEl.setAttribute('viewBox', `0 0 ${totalWidth} 124`);
-
-                const maxs = dailyForecastData.map(d => d.dayTemp);
-                const mins = dailyForecastData.map(d => d.nightTemp);
-                const absMax = Math.max(...maxs, ...mins);
-                const absMin = Math.min(...maxs, ...mins);
-                const range = absMax - absMin || 1;
+                svgEl.setAttribute('viewBox', `0 0 ${totalWidth} 180`);
 
                 const maxPoints = [];
                 const minPoints = [];
@@ -1251,8 +1246,15 @@
                     const maxVal = dailyForecastData[i].dayTemp;
                     const minVal = dailyForecastData[i].nightTemp;
 
-                    const yMax = 20 + ((absMax - maxVal) / range) * 65;
-                    const yMin = 20 + ((absMax - minVal) / range) * 65;
+                    // Абсолютный фиксированный масштаб по вертикали:
+                    // +10° находится наверху (y = 25), а каждый градус вниз сдвигает линию на 4.5 пикселя.
+                    // Это дает огромную амплитуду и резкие волны вместо плоской линии.
+                    const yMax = 25 + (10 - maxVal) * 4.5;
+                    
+                    // Разница между днем и ночью: если температуры равны, зазор всего 12 пикселей (линии сближаются),
+                    // а если есть перепад (например, 7 градусов), зазор увеличивается пропорционально.
+                    const tempDiff = Math.abs(maxVal - minVal);
+                    const yMin = yMax + 12 + (tempDiff * 6);
 
                     maxPoints.push({ x, y: yMax });
                     minPoints.push({ x, y: yMin });
@@ -1268,7 +1270,7 @@
                     minDotsGroup.appendChild(minDot);
 
                     const textMax = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    textMax.setAttribute("x", x); textMax.setAttribute("y", yMax - 6);
+                    textMax.setAttribute("x", x); textMax.setAttribute("y", yMax - 8);
                     textMax.setAttribute("fill", "#ffffff"); textMax.setAttribute("font-size", "11px"); textMax.setAttribute("text-anchor", "middle");
                     textMax.innerHTML = `<tspan fill="#f43f5e">↑</tspan>${formatTemp(maxVal)}`;
                     maxLabelsGroup.appendChild(textMax);
@@ -1286,6 +1288,7 @@
                 maxPath.setAttribute('d', dMax);
                 minPath.setAttribute('d', dMin);
 
+                // Заливка строго между верхней и нижней линией
                 let dArea = dMax;
                 for (let i = minPoints.length - 1; i >= 0; i--) {
                     dArea += (i === minPoints.length - 1 ? ` L ${minPoints[i].x} ${minPoints[i].y}` : ` ${minPoints[i].x} ${minPoints[i].y}`);
@@ -1294,7 +1297,8 @@
                 areaPath.setAttribute('d', dArea);
             }, 50);
         }
-
+         
+              
         function openDailyModal(index) {
             const item = dailyForecastData[index];
             if (!item) return;
