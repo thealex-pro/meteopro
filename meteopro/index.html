@@ -439,7 +439,7 @@
             </div>
             <div class="settings-divider"></div>
             <div style="font-size: 14px; line-height: 1.5; color: #cbd5e1; margin-bottom: 20px;">
-                <strong style="color: #fff;">Внимание!</strong> Формат программы обновлен. Используется новейшая версия 3.0 Beta. Возможны сбои или подобные неполадки. Прошу, если заметили ошибку, сообщите мне. Данные обновляются, и работа программы ничем не отличается от прошлой, так как ход работы такой же, а изменен только вид программы.<br><br>
+                <strong style="color: #fff;">Внимание!</strong> Формат программы обновлен. Используется новейшая версия 3.0 Beta. Возможны сбои или подобные неполадки. Прошу, если заметили ошибку, сообщите мне. Данные обновляются, и работа программы ничем не отличается від прошлой, так как ход работы такой же, а изменен только вид программы.<br><br>
                 Спасибо за внимание, ваш создатель Meteo Pro!
             </div>
             <button onclick="closeBetaModal()" style="display: block; width: 100%; background: #ff4757; color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center;">ОК</button>
@@ -487,9 +487,9 @@
             </div>
         </div>
 
-        <div class="nui-alert-banner" data-color="orange" id="alertBannerBox">
+        <div class="nui-alert-banner" data-color="red" id="alertBannerBox">
             <span class="alert-icon">!</span>
-            <span id="alertBannerText">Оранжеве попередження про ожеледицю/крижаний дощ</span>
+            <span id="alertBannerText">Червоне попередження про ожеледицю/крижаний дощ</span>
         </div>
 
         <!-- БЛОК 1: ПОГОДИННИЙ ПРОГНОЗ -->
@@ -592,12 +592,12 @@
             <div class="details-extra-grid">
                 <div class="detail-extra-card">
                     <div class="detail-icon-pressure">🎚️</div>
-                    <div class="detail-val-large" id="pressureVal">745 mmHg</div>
+                    <div class="detail-val-large" id="pressureVal">740 mmHg</div>
                     <div class="detail-label-sub">Тиск</div>
                 </div>
                 <div class="detail-extra-card">
                     <div class="detail-icon-drop">💧</div>
-                    <div class="detail-val-large" id="waterTempVal">0°</div>
+                    <div class="detail-val-large" id="waterTempVal">1°</div>
                     <div class="detail-label-sub">Температура води</div>
                 </div>
             </div>
@@ -931,7 +931,6 @@
             document.getElementById('lblHumidity').textContent = t.humidity;
             document.getElementById('lblWindMetric').textContent = t.wind;
             document.getElementById('lblUv').textContent = t.uv;
-            document.getElementById('alertBannerText').textContent = t.alert;
             document.querySelectorAll('.detailsText').forEach(el => el.textContent = t.details);
             document.getElementById('titlePrecip').textContent = t.precip;
             document.getElementById('titleWind').textContent = t.windTitle;
@@ -1019,31 +1018,31 @@
         }
 
         const hourlyData = [
-            { time: "00:00", temp: -5, rain: "67%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-8°", condition: "Хмарно", icon: "overcast.png" },
-            { time: "01:00", temp: -5, rain: "77%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-8°", condition: "Хмарно", icon: "overcast.png" },
-            { time: "02:00", temp: -4, rain: "84%", uv: "0 (низький)", windDir: "Пн-Зх", windSpeed: "3 м/с", somato: "-7°", condition: "Можливий сніг", icon: "snow-light.png" },
-            { time: "03:00", temp: -4, rain: "90%", uv: "0 (низький)", windDir: "Пн-Зх", windSpeed: "3 м/с", somato: "-7°", condition: "Можливий сніг", icon: "snow-light.png" },
-            { time: "04:00", temp: -1, rain: "87%", uv: "0 (низький)", windDir: "Зх", windSpeed: "4 м/с", somato: "-5°", condition: "Сніг", icon: "sleet-light.png" },
-            { time: "05:00", temp: -3, rain: "88%", uv: "0 (низький)", windDir: "Зх", windSpeed: "3 м/с", somato: "-6°", condition: "Незначний туман та короткочасний сніг", icon: "overcast-fog.png" },
-            { time: "06:00", temp: -2, rain: "79%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-4°", condition: "Незначний сніг", icon: "snow-light.png" },
-            { time: "07:00", temp: -1, rain: "77%", uv: "1 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-3°", condition: "Переважно хмарно", icon: "overcast.png" },
-            { time: "08:00", temp: 0, rain: "68%", uv: "1 (низький)", windDir: "Пн-Сх", windSpeed: "2 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "09:00", temp: 0, rain: "55%", uv: "1 (низький)", windDir: "Сх", windSpeed: "2 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "10:00", temp: 0, rain: "30%", uv: "2 (помірний)", windDir: "Сх", windSpeed: "3 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "11:00", temp: 1, rain: "31%", uv: "2 (помірний)", windDir: "Пд-Сх", windSpeed: "3 м/с", somato: "-1°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "12:00", temp: 1, rain: "45%", uv: "2 (помірний)", windDir: "Пд-Сх", windSpeed: "2 м/с", somato: "-1°", condition: "Тепліше, мокрий сніг", icon: "sleet-light.png" },
-            { time: "13:00", temp: 1, rain: "55%", uv: "2 (помірний)", windDir: "Пд", windSpeed: "2 м/с", somato: "-1°", condition: "Хмарно, мокрий сніг", icon: "sleet-light.png" },
-            { time: "14:00", temp: 1, rain: "58%", uv: "1 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "-1°", condition: "Мокрий сніг", icon: "sleet-light.png" },
-            { time: "15:00", temp: 1, rain: "73%", uv: "1 (низький)", windDir: "Пд-Зх", windSpeed: "3 м/с", somato: "-1°", condition: "Пахмуро, без істотних опадів", icon: "snow-light.png" },
-            { time: "16:00", temp: 0, rain: "77%", uv: "0 (низький)", windDir: "Зх", windSpeed: "2 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "17:00", temp: -1, rain: "77%", uv: "0 (низький)", windDir: "Зх", windSpeed: "2 м/с", somato: "-3°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "18:00", temp: -1, rain: "77%", uv: "0 (низький)", windDir: "Пн-Зх", windSpeed: "2 м/с", somato: "-3°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "19:00", temp: -1, rain: "66%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-3°", condition: "Прохолодно, Невеликий снігопад", icon: "snow-heavy.png" },
-            { time: "20:00", temp: -2, rain: "63%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-4°", condition: "Хмарно", icon: "overcast.png" },
-            { time: "21:00", temp: -2, rain: "59%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-4°", condition: "Хмарно", icon: "overcast.png" },
-            { time: "22:00", temp: -3, rain: "58%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-5°", condition: "Хмарно", icon: "overcast.png" },
-            { time: "23:00", temp: -3, rain: "57%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-5°", condition: "Хмарно", icon: "overcast.png" },
-            { time: "00:00", temp: -3, rain: "56%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-5°", condition: "Хмарно", icon: "overcast.png" }
+            { time: "00:00", temp: -6, rain: "55%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "4 м/с", somato: "-5°", condition: "Легкий сніг", icon: "snow-light.png" },
+            { time: "01:00", temp: -5, rain: "49%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "5 м/с", somato: "-7°", condition: "Можливий сніг", icon: "snow-light.png" },
+            { time: "02:00", temp: -5, rain: "39%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "6 м/с", somato: "-8°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "03:00", temp: -5, rain: "29%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "11 м/с", somato: "-9°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "04:00", temp: -5, rain: "10%", uv: "0 (низький)", windDir: "Пд-Зх", windSpeed: "6 м/с", somato: "-11°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "05:00", temp: -5, rain: "39%", uv: "0 (низький)", windDir: "Зх", windSpeed: "7 м/с", somato: "-12°", condition: "Сніг або незначний сніг", icon: "snow-light.png" },
+            { time: "06:00", temp: -5, rain: "28%", uv: "1 (низький)", windDir: "Зх", windSpeed: "8 м/с", somato: "-10°", condition: "Хмарно", icon: "cloudy.png" },
+            { time: "07:00", temp: -3, rain: "24%", uv: "1 (низький)", windDir: "Зх", windSpeed: "9 м/с", somato: "-11°", condition: "Переважно хмарно", icon: "cloudy.png" },
+            { time: "08:00", temp: -2, rain: "35%", uv: "1 (низький)", windDir: "Зх", windSpeed: "12 м/с", somato: "-9°", condition: "Хмарно", icon: "cloudy.png" },
+            { time: "09:00", temp: -2, rain: "45%", uv: "1 (низький)", windDir: "Зх-Пн", windSpeed: "6 м/с", somato: "-8°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "10:00", temp: -1, rain: "30%", uv: "2 (низький)", windDir: "Зх-Пн", windSpeed: "7 м/с", somato: "-5°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "11:00", temp: -1, rain: "31%", uv: "1 (низький)", windDir: "Пн", windSpeed: "3 м/с", somato: "-3°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "12:00", temp: -1, rain: "45%", uv: "1 (низький)", windDir: "Зх-Пн", windSpeed: "2 м/с", somato: "-1°", condition: "Тепліше", icon: "snow-light.png" },
+            { time: "13:00", temp: -1, rain: "33%", uv: "1 (низький)", windDir: "Пн", windSpeed: "4 м/с", somato: "-6°", condition: "Можливий сніг", icon: "snow-light.png" },
+            { time: "14:00", temp: -1, rain: "58%", uv: "1 (низький)", windDir: "Пн", windSpeed: "8 м/с", somato: "-7°", condition: "Трохи снігу", icon: "snow-light.png" },
+            { time: "15:00", temp: -3, rain: "73%", uv: "1 (низький)", windDir: "Пн", windSpeed: "9 м/с", somato: "-1°", condition: "Пахмуро, без істотних опадів", icon: "snow-light.png" },
+            { time: "16:00", temp: -3, rain: "77%", uv: "0 (низький)", windDir: "Зх-Пн", windSpeed: "13 м/с", somato: "-9°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "17:00", temp: -4, rain: "67%", uv: "0 (низький)", windDir: "Зх", windSpeed: "8 м/с", somato: "-11°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "18:00", temp: -5, rain: "77%", uv: "0 (низький)", windDir: "Пн", windSpeed: "6 м/с", somato: "-9°", condition: "Пахмуро", icon: "overcast.png" },
+            { time: "19:00", temp: -6, rain: "67%", uv: "0 (низький)", windDir: "Пн", windSpeed: "9 м/с", somato: "-13°", condition: "Сніг", icon: "snow.png" },
+            { time: "20:00", temp: -6, rain: "63%", uv: "0 (низький)", windDir: "Пн", windSpeed: "8 м/с", somato: "-14°", condition: "Хмарно", icon: "overcast.png" },
+            { time: "21:00", temp: -6, rain: "59%", uv: "0 (низький)", windDir: "Пн", windSpeed: "3 м/с", somato: "-13°", condition: "Хмарно", icon: "overcast.png" },
+            { time: "22:00", temp: -7, rain: "58%", uv: "0 (низький)", windDir: "Пн", windSpeed: "6 м/с", somato: "-7°", condition: "Хмарно", icon: "overcast.png" },
+            { time: "23:00", temp: -8, rain: "57%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-11°", condition: "Хмарно", icon: "overcast.png" },
+            { time: "00:00", temp: -8, rain: "56%", uv: "0 (низький)", windDir: "Пн", windSpeed: "2 м/с", somato: "-16°", condition: "Хмарно", icon: "overcast.png" }
         ];
 
         function updateHeroDisplayByTime() {
@@ -1157,8 +1156,7 @@
         }
 
         const dailyForecastData = [
-            { dayStr: "Сьогодні", month: "12", dayNum: 9, dayTemp: 1, dayCondition: "Пахмуро, сніг", dayRain: "78%", dayUv: "1 (низький)", dayWindDir: "Пн", dayIcon: "snow.png", nightTemp: -3, nightCondition: "Прохолодно, можливий сніг", nightRain: "66%", nightUv: "0 (низький)", nightWindDir: "Пн", nightIcon: "snow-light.png" },
-            { dayStr: "чт", month: "12", dayNum: 10, dayTemp: -1, dayCondition: "Неочікуванний короткочасний сніг", dayRain: "65%", dayUv: "1 (низький)", dayWindDir: "Пн-Сх", dayIcon: "snow-light.png", nightTemp: -9, nightCondition: "Часом хмарно з переходом у переважну хмарність", nightRain: "48%", nightUv: "0 (низький)", nightWindDir: "Пн", nightIcon: "cloudy.png" },
+            { dayStr: "Сьогодні", month: "12", dayNum: 10, dayTemp: -1, dayCondition: "Неочікуванний короткочасний сніг", dayRain: "65%", dayUv: "2 (низький)", dayWindDir: "Пн-Сх", dayIcon: "snow-light.png", nightTemp: -8, nightCondition: "Хмарно з переходом на пахмуру погоду", nightRain: "48%", nightUv: "0 (низький)", nightWindDir: "Пн", nightIcon: "overcast.png" },
             { dayStr: "пт", month: "12", dayNum: 11, dayTemp: 0, dayCondition: "Хмарно", dayRain: "25%", dayUv: "1 (низький)", dayWindDir: "Пд-Сх", dayIcon: "overcast.png", nightTemp: 0, nightCondition: "Хмарно, невеликий сніг", nightRain: "58%", nightUv: "0 (низький)", nightWindDir: "Пд", nightIcon: "snow-light.png" },
             { dayStr: "сб", month: "12", dayNum: 12, dayTemp: 4, dayCondition: "Можливий дощ або мокрий сніг", dayRain: "59%", dayUv: "0 (низький)", dayWindDir: "Пд", dayIcon: "rain-med.png", nightTemp: -6, nightCondition: "Снігопад який вщухає", nightRain: "89%", nightUv: "0 (низький)", nightWindDir: "Пн-Зх", nightIcon: "snow-heavy.png" },
             { dayStr: "нд", month: "12", dayNum: 13, dayTemp: -1, dayCondition: "Прояснення", dayRain: "15%", dayUv: "2 (низький)", dayWindDir: "Зх", dayIcon: "cloudy-sun.png", nightTemp: -5, nightCondition: "Безхмарно", nightRain: "0%", nightUv: "0 (низький)", nightWindDir: "Пн", nightIcon: "clear.png" },
@@ -1184,7 +1182,8 @@
             { dayStr: "сб", month: "1",  dayNum: 2,  dayTemp: -6, dayCondition: "Хмарно", dayRain: "44%", dayUv: "1 (низький)", dayWindDir: "Пд-Сх", dayIcon: "overcast.png", nightTemp: -4, nightCondition: "Хмарно", nightRain: "9%", nightUv: "0 (низький)", nightWindDir: "Пд", nightIcon: "overcast.png" },
             { dayStr: "нд", month: "1",  dayNum: 3,  dayTemp: -1, dayCondition: "Хмарно, незначний сніг", dayRain: "57%", dayUv: "1 (низький)", dayWindDir: "Пд", dayIcon: "snow-light.png", nightTemp: -1, nightCondition: "Хмарно", nightRain: "46%", nightUv: "0 (низький)", nightWindDir: "Пд-Зх", nightIcon: "overcast.png" },
             { dayStr: "пн", month: "1",  dayNum: 4,  dayTemp: 0, dayCondition: "Тепліше, Ясно", dayRain: "1%", dayUv: "1 (низький)", dayWindDir: "Зх", dayIcon: "clear.png", nightTemp: -3, nightCondition: "Хмарно", nightRain: "7%", nightUv: "0 (низький)", nightWindDir: "Зх-Пн", nightIcon: "overcast.png" },
-            { dayStr: "вт", month: "1",  dayNum: 5,  dayTemp: -6, dayCondition: "Ясно, можливий незначний сніг або льодяний дощ", dayRain: "56%", dayUv: "1 (низький)", dayWindDir: "Пн", dayIcon: "clear-snow-light.png", nightTemp: -10, nightCondition: "Ясно", nightRain: "1%", nightUv: "0 (низький)", nightWindDir: "Пн-Сх", nightIcon: "clear.png" }
+            { dayStr: "вт", month: "1",  dayNum: 5,  dayTemp: -6, dayCondition: "Ясно, можливий незначний сніг або льодяний дощ", dayRain: "56%", dayUv: "1 (низький)", dayWindDir: "Пн", dayIcon: "clear-snow-light.png", nightTemp: -10, nightCondition: "Ясно", nightRain: "1%", nightUv: "0 (низький)", nightWindDir: "Пн-Сх", nightIcon: "clear.png" },
+            { dayStr: "ср", month: "1",  dayNum: 6,  dayTemp: -1, dayCondition: "Снігопади, Пахмуро", dayRain: "79%", dayUv: "1 (низький)", dayWindDir: "Пн-Сх", dayIcon: "snow-heavy.png", nightTemp: -6, nightCondition: "Ясно", nightRain: "1%", nightUv: "0 (низький)", nightWindDir: "Пн-Сх", nightIcon: "clear.png" }
         ];
 
         function renderDailyData() {
@@ -1349,13 +1348,13 @@
         }
 
         const windData = [
-            { day: "Сьогодні", date: "12/09", speed: 10, dir: "Зх", arrow: "-" },
-            { day: "чт", date: "12/10", speed: 9, dir: "Зх", arrow: "-" },
+            { day: "Сьогодні", date: "12/10", speed: 9, dir: "Пн-Зх", arrow: "-" },
             { day: "пт", date: "12/11", speed: 8, dir: "Пд-Сх", arrow: "-" },
             { day: "сб", date: "12/12", speed: 8, dir: "Пд", arrow: "-" },
             { day: "нд", date: "12/13", speed: 5, dir: "Зх", arrow: "-" },
             { day: "пн", date: "12/14", speed: 3, dir: "Пн", arrow: "-" },
-            { day: "вт", date: "12/15", speed: 10, dir: "Пд", arrow: "-" }
+            { day: "вт", date: "12/15", speed: 10, dir: "Пд", arrow: "-" },
+            { day: "ср", date: "12/16", speed: 3, dir: "Пд-Зх", arrow: "-" }
         ];
 
         function renderWindData() {
@@ -1427,14 +1426,14 @@
         }
 
         const allergyData = [
-            { day: "Сьогодні", date: "12/09", index: 5 },
-            { day: "чт", date: "12/10", index: 15 },
+            { day: "Сьогодні", date: "12/10", index: 15 },
             { day: "пт", date: "12/11", index: 28 },
-            { day: "сб", date: "12/12", index: 8 },
-            { day: "нд", date: "12/13", index: 38 },
-            { day: "пн", date: "12/14", index: 55 },
+            { day: "сб", date: "12/12", index: 45 },
+            { day: "нд", date: "12/13", index: 50 },
+            { day: "пн", date: "12/14", index: 52 },
+            { day: "вт", date: "12/15", index: 54 },
             { day: "вт", date: "12/15", index: 18 }
-        ];
+         ];
 
         function getAllergyLevelInfo(index) {
             const t = translations[currentLang].levels;
