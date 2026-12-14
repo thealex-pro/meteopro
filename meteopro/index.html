@@ -20,12 +20,25 @@
         #newUiWrapper {
             width: 100%;
             max-width: 440px;
-            background: linear-gradient(180deg, #1e3a5f 0%, #0d1b2a 100%);
+            background-color: #0d1b2a;
             border-radius: 24px;
             padding: 20px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.5);
             box-sizing: border-box;
             position: relative;
+        }
+
+        #heroWeatherZone {
+            margin: -20px -20px 16px -20px;
+            padding: 20px 20px 18px 20px;
+            border-radius: 24px 24px 0 0;
+            background-color: #162a45;
+            background-image: linear-gradient(180deg, rgba(13, 27, 42, 0.35) 0%, rgba(13, 27, 42, 0.55) 75%, #0d1b2a 100%), url("backgrounds/bg-13.jpg");
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            position: relative;
+            transition: background-image 0.4s ease;
         }
 
         .nui-topbar {
@@ -156,14 +169,15 @@
         }
 
         .nui-metric-card {
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(13, 27, 42, 0.55);
+            backdrop-filter: blur(4px);
             border-radius: 12px;
             padding: 10px 12px;
         }
 
         .nui-metric-label {
             font-size: 11px;
-            color: #94a3b8;
+            color: #cbd5e1;
             margin-bottom: 4px;
             display: flex;
             align-items: center;
@@ -182,7 +196,7 @@
             padding: 10px 12px;
             border-radius: 8px;
             font-size: 13px;
-            margin-bottom: 16px;
+            margin-bottom: 0;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -447,49 +461,51 @@
     </div>
 
     <div id="newUiWrapper">
-        <div class="nui-topbar">
-            <button class="nui-menu-btn" onclick="openSettings()">
-                <div class="nui-menu-line"></div>
-                <div class="nui-menu-line"></div>
-            </button>
-            <div class="nui-location-title" id="currentLocationName">Дніпро</div>
-            <button class="nui-plus-btn" onclick="toggleSearch()">+</button>
-        </div>
-
-        <div class="nui-search-container" id="searchContainer">
-            <input type="text" class="nui-search-input" id="searchInput" placeholder="Введіть першу літеру..." oninput="handleSearch(this.value)">
-            <div class="nui-search-results" id="searchResults"></div>
-        </div>
-
-        <div class="nui-hero">
-            <img id="heroIcon" src="icons/overcast.png" alt="weather">
-            <div class="nui-temp-display" id="heroTemp">-1°</div>
-            <div class="nui-condition" id="heroCondition">Хмарно</div>
-            <div style="font-size: 13px; color: #94a3b8;" id="heroTimeDisplay">19:28<br>19:28</div>
-        </div>
-
-        <div class="nui-metrics-grid">
-            <div class="nui-metric-card">
-                <div class="nui-metric-label" id="lblSomato">🌡️ Відчувається як...</div>
-                <div class="nui-metric-value" id="heroSomato">-3°</div>
+        <div id="heroWeatherZone">
+            <div class="nui-topbar">
+                <button class="nui-menu-btn" onclick="openSettings()">
+                    <div class="nui-menu-line"></div>
+                    <div class="nui-menu-line"></div>
+                </button>
+                <div class="nui-location-title" id="currentLocationName">Дніпро</div>
+                <button class="nui-plus-btn" onclick="toggleSearch()">+</button>
             </div>
-            <div class="nui-metric-card">
-                <div class="nui-metric-label" id="lblHumidity">💧 Вологість</div>
-                <div class="nui-metric-value" id="heroRain">77%</div>
-            </div>
-            <div class="nui-metric-card">
-                <div class="nui-metric-label" id="lblWindMetric">💨 Вітер</div>
-                <div class="nui-metric-value" id="heroWind">Пн-Зх • 2 м/с</div>
-            </div>
-            <div class="nui-metric-card">
-                <div class="nui-metric-label" id="lblUv">☀️ УФ-індекс</div>
-                <div class="nui-metric-value" id="heroUv">0 (низький)</div>
-            </div>
-        </div>
 
-        <div class="nui-alert-banner" data-color="yellow" id="alertBannerBox">
-            <span class="alert-icon">!</span>
-            <span id="alertBannerText">Жовте попередження про туман та ожеледицю</span>
+            <div class="nui-search-container" id="searchContainer">
+                <input type="text" class="nui-search-input" id="searchInput" placeholder="Введіть першу літеру..." oninput="handleSearch(this.value)">
+                <div class="nui-search-results" id="searchResults"></div>
+            </div>
+
+            <div class="nui-hero">
+                <img id="heroIcon" src="icons/overcast.png" alt="weather">
+                <div class="nui-temp-display" id="heroTemp">-1°</div>
+                <div class="nui-condition" id="heroCondition">Хмарно</div>
+                <div style="font-size: 13px; color: #e2e8f0;" id="heroTimeDisplay">19:28<br>19:28</div>
+            </div>
+
+            <div class="nui-metrics-grid">
+                <div class="nui-metric-card">
+                    <div class="nui-metric-label" id="lblSomato">🌡️ Відчувається як...</div>
+                    <div class="nui-metric-value" id="heroSomato">-3°</div>
+                </div>
+                <div class="nui-metric-card">
+                    <div class="nui-metric-label" id="lblHumidity">💧 Вологість</div>
+                    <div class="nui-metric-value" id="heroRain">77%</div>
+                </div>
+                <div class="nui-metric-card">
+                    <div class="nui-metric-label" id="lblWindMetric">💨 Вітер</div>
+                    <div class="nui-metric-value" id="heroWind">Пн-Зх • 2 м/с</div>
+                </div>
+                <div class="nui-metric-card">
+                    <div class="nui-metric-label" id="lblUv">☀️ УФ-індекс</div>
+                    <div class="nui-metric-value" id="heroUv">0 (низький)</div>
+                </div>
+            </div>
+
+            <div class="nui-alert-banner" data-color="yellow" id="alertBannerBox">
+                <span class="alert-icon">!</span>
+                <span id="alertBannerText">Жовте попередження про туман та ожеледицю</span>
+            </div>
         </div>
 
         <!-- БЛОК 1: ПОГОДИННИЙ ПРОГНОЗ -->
@@ -732,7 +748,6 @@
         let currentLang = localStorage.getItem('meteo_lang') || 'ru';
         let currentCityKey = localStorage.getItem('meteo_city') || 'dnipro';
 
-        // Функция закрытия стартового окна бета-версии
         function closeBetaModal() {
             document.getElementById('betaUpdateModal').classList.remove('open');
         }
@@ -840,7 +855,7 @@
                 everyday: "Codziennie ▼",
                 allergyTitle: "ALERGIA",
                 allergySub: "Pył i inne alergeny ▼",
-                searchPlaceholder: "Wpisz pierwsшую literę...",
+                searchPlaceholder: "Wpisz pierwszą literę...",
                 noCity: "Nie znaleziono miejscowości",
                 levels: {
                     low: { name: "niski", desc: "Poziom pyłu i alergenów jest niski. Ryzyko minimalne." },
@@ -948,6 +963,7 @@
             renderPrecipitationData();
             renderWindData();
             renderAllergyData();
+
             updateHeroDisplayByTime();
         }
 
@@ -1018,32 +1034,116 @@
         }
 
         const hourlyData = [
-            { time: "00:00", temp: -6, rain: "29%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "4 м/с", somato: "-7°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "01:00", temp: -6, rain: "10%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "5 м/с", somato: "-7°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "02:00", temp: -3, rain: "0%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "3 м/с", somato: "-8°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "03:00", temp: -2, rain: "13%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "3 м/с", somato: "-8°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "04:00", temp: -3, rain: "10%", uv: "0 (низький)", windDir: "Пд-Зх", windSpeed: "4 м/с", somato: "-7°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "05:00", temp: -5, rain: "13%", uv: "0 (низький)", windDir: "Пд", windSpeed: "2 м/с", somato: "-7°", condition: "Пахмуро, туман", icon: "overcast-fog.png" },
-            { time: "06:00", temp: -6, rain: "29%", uv: "1 (низький)", windDir: "Пд", windSpeed: "1 м/с", somato: "-7°", condition: "Пахмуро, густий туман", icon: "overcast-fog.png" },
-            { time: "07:00", temp: -7, rain: "24%", uv: "1 (низький)", windDir: "Пд", windSpeed: "0 м/с", somato: "-7°", condition: "Пахмуро, туман", icon: "overcast-fog.png" },
-            { time: "08:00", temp: -5, rain: "35%", uv: "1 (низький)", windDir: "Пд", windSpeed: "1 м/с", somato: "-7°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "09:00", temp: -4, rain: "34%", uv: "1 (низький)", windDir: "Пд", windSpeed: "6 м/с", somato: "-7°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "10:00", temp: -3, rain: "30%", uv: "2 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "-5°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "11:00", temp: 0, rain: "31%", uv: "1 (низький)", windDir: "Пд", windSpeed: "4 м/с", somato: "-3°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "12:00", temp: 1, rain: "45%", uv: "1 (низький)", windDir: "Пд", windSpeed: "2 м/с", somato: "-1°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "13:00", temp: 3, rain: "49%", uv: "1 (низький)", windDir: "Пд", windSpeed: "4 м/с", somato: "-3°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "14:00", temp: 2, rain: "58%", uv: "1 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "-4°", condition: "Мокрий сніг", icon: "sleet.png" },
-            { time: "15:00", temp: 1, rain: "73%", uv: "1 (низький)", windDir: "Пд", windSpeed: "4 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "16:00", temp: 0, rain: "77%", uv: "0 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "-1°", condition: "Мокрий сніг або дощ", icon: "sleet.png" },
-            { time: "17:00", temp: 0, rain: "67%", uv: "0 (низький)", windDir: "Пд", windSpeed: "5 м/с", somato: "0°", condition: "Мокрий сніг або дощ", icon: "sleet.png" },
-            { time: "18:00", temp: 0, rain: "77%", uv: "0 (низький)", windDir: "Пд", windSpeed: "5 м/с", somato: "0°", condition: "Мокрий сніг або дощ", icon: "sleet.png" },
-            { time: "19:00", temp: 0, rain: "63%", uv: "0 (низький)", windDir: "Пд", windSpeed: "5 м/с", somato: "1°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "20:00", temp: -1, rain: "59%", uv: "0 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "0°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "21:00", temp: -1, rain: "45%", uv: "0 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "-1°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "22:00", temp: -1, rain: "34%", uv: "0 (низький)", windDir: "Пд", windSpeed: "6 м/с", somato: "-3°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "23:00", temp: 0, rain: "29%", uv: "0 (низький)", windDir: "Пд", windSpeed: "2 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png" },
-            { time: "00:00", temp: 0, rain: "56%", uv: "0 (низький)", windDir: "Пд", windSpeed: "2 м/с", somato: "-1°", condition: "Сніг", icon: "snow.png" }
+            { time: "00:00", temp: -6, rain: "29%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "4 м/с", somato: "-7°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "01:00", temp: -6, rain: "10%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "5 м/с", somato: "-7°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "02:00", temp: -3, rain: "0%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "3 м/с", somato: "-8°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "03:00", temp: -2, rain: "13%", uv: "0 (низький)", windDir: "Пд-Сх", windSpeed: "3 м/с", somato: "-8°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "04:00", temp: -3, rain: "10%", uv: "0 (низький)", windDir: "Пд-Зх", windSpeed: "4 м/с", somato: "-7°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "05:00", temp: -5, rain: "13%", uv: "0 (низький)", windDir: "Пд", windSpeed: "2 м/с", somato: "-7°", condition: "Пахмуро, туман", icon: "overcast-fog.png", bg: "bg-14.jpg" },
+            { time: "06:00", temp: -6, rain: "29%", uv: "1 (низький)", windDir: "Пд", windSpeed: "1 м/с", somato: "-7°", condition: "Пахмуро, густий туман", icon: "overcast-fog.png", bg: "bg-14.jpg" },
+            { time: "07:00", temp: -7, rain: "24%", uv: "1 (низький)", windDir: "Пд", windSpeed: "0 м/с", somato: "-7°", condition: "Пахмуро, туман", icon: "overcast-fog.png", bg: "bg-14.jpg" },
+            { time: "08:00", temp: -5, rain: "35%", uv: "1 (низький)", windDir: "Пд", windSpeed: "1 м/с", somato: "-7°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "09:00", temp: -4, rain: "34%", uv: "1 (низький)", windDir: "Пд", windSpeed: "6 м/с", somato: "-7°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "10:00", temp: -3, rain: "30%", uv: "2 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "-5°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "11:00", temp: 0, rain: "31%", uv: "1 (низький)", windDir: "Пд", windSpeed: "4 м/с", somato: "-3°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "12:00", temp: 1, rain: "45%", uv: "1 (низький)", windDir: "Пд", windSpeed: "2 м/с", somato: "-1°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "13:00", temp: 3, rain: "49%", uv: "1 (низький)", windDir: "Пд", windSpeed: "4 м/с", somato: "-3°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "14:00", temp: 2, rain: "58%", uv: "1 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "-4°", condition: "Мокрий сніг", icon: "sleet.png", bg: "bg-10.jpg" },
+            { time: "15:00", temp: 1, rain: "73%", uv: "1 (низький)", windDir: "Пд", windSpeed: "4 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "16:00", temp: 0, rain: "77%", uv: "0 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "-1°", condition: "Мокрий сніг або дощ", icon: "sleet.png", bg: "bg-10.jpg" },
+            { time: "17:00", temp: 0, rain: "67%", uv: "0 (низький)", windDir: "Пд", windSpeed: "5 м/с", somato: "0°", condition: "Мокрий сніг або дощ", icon: "sleet.png", bg: "bg-10.jpg" },
+            { time: "18:00", temp: 0, rain: "77%", uv: "0 (низький)", windDir: "Пд", windSpeed: "5 м/с", somato: "0°", condition: "Мокрий сніг або дощ", icon: "sleet.png", bg: "bg-10.jpg" },
+            { time: "19:00", temp: 0, rain: "63%", uv: "0 (низький)", windDir: "Пд", windSpeed: "5 м/с", somato: "1°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "20:00", temp: -1, rain: "59%", uv: "0 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "0°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "21:00", temp: -1, rain: "45%", uv: "0 (низький)", windDir: "Пд", windSpeed: "3 м/с", somato: "-1°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "22:00", temp: -1, rain: "34%", uv: "0 (низький)", windDir: "Пд", windSpeed: "6 м/с", somato: "-3°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-15.webp" },
+            { time: "23:00", temp: 0, rain: "29%", uv: "0 (низький)", windDir: "Пд", windSpeed: "2 м/с", somato: "-2°", condition: "Пахмуро", icon: "overcast.png", bg: "bg-13.jpg" },
+            { time: "00:00", temp: 0, rain: "56%", uv: "0 (низький)", windDir: "Пд", windSpeed: "2 м/с", somato: "-1°", condition: "Сніг", icon: "snow.png", bg: "bg-10.jpg" }
         ];
+
+        const bgFilesByCode = {
+            "bg-01": "backgrounds/bg-01.png",
+            "bg-02": "backgrounds/bg-02.jpg",
+            "bg-03": "backgrounds/bg-03.jpg",
+            "bg-04": "backgrounds/bg-04.jpg",
+            "bg-05": "backgrounds/bg-05.jpg",
+            "bg-06": "backgrounds/bg-06.jpg",
+            "bg-07": "backgrounds/bg-07.jpg",
+            "bg-08": "backgrounds/bg-08.avif",
+            "bg-09": "backgrounds/bg-09.jpg",
+            "bg-10": "backgrounds/bg-10.jpg",
+            "bg-11": "backgrounds/bg-11.jpg",
+            "bg-12": "backgrounds/bg-12.jpg",
+            "bg-13": "backgrounds/bg-13.jpg",
+            "bg-14": "backgrounds/bg-14.jpg",
+            "bg-15": "backgrounds/bg-15.webp",
+            "bg-16": "backgrounds/bg-16.jpg",
+            "bg-17": "backgrounds/bg-17.jpg",
+            "bg-18": "backgrounds/bg-18.jpg",
+            "bg-19": "backgrounds/bg-19.jpg"
+        };
+
+        const iconToBgCode = {
+            "clear.png": "bg-01",
+            "clear-rain-light.png": "bg-02",
+            "c-rain-light.png": "bg-03",
+            "c-rain-med.png": "bg-03",
+            "c-rain-heavy.png": "bg-03",
+            "cloudy-rain-light.png": "bg-03",
+            "cloudy-rain-med.png": "bg-03",
+            "cloudy-rain-heavy.png": "bg-03",
+            "cloudy-sun.png": "bg-04",
+            "cloudy-sun-fog.png": "bg-05",
+            "c-snow.png": "bg-06",
+            "c-snow-light.png": "bg-06",
+            "cloudy-snow.png": "bg-06",
+            "cloudy-snow-light.png": "bg-06",
+            "c-snow-heavy.png": "bg-07",
+            "cloudy-snow-heavy.png": "bg-07",
+            "cloudy.png": "bg-08",
+            "rain-light.png": "bg-09",
+            "rain-med.png": "bg-09",
+            "rain-heavy.png": "bg-09",
+            "snow.png": "bg-10",
+            "snow-light.png": "bg-10",
+            "sleet.png": "bg-10",
+            "sleet-light.png": "bg-10",
+            "snow-heavy.png": "bg-11",
+            "sleet-heavy.png": "bg-11",
+            "cloudy-fog.png": "bg-12",
+            "overcast.png": "bg-13",
+            "overcast-fog.png": "bg-14",
+            "clear-fog.png": "bg-14",
+            "c-rain-light-thunder.png": "bg-18",
+            "c-rain-med-thunder.png": "bg-18",
+            "c-rain-heavy-thunder.png": "bg-18",
+            "cloudy-rain-light-thunder.png": "bg-18",
+            "cloudy-rain-med-thunder.png": "bg-18",
+            "cloudy-rain-heavy-thunder.png": "bg-18",
+            "rain-light-thunder.png": "bg-19",
+            "rain-med-thunder.png": "bg-19",
+            "rain-heavy-thunder.png": "bg-19",
+            "snow-thunder.png": "bg-19",
+            "sleet-thunder.png": "bg-19"
+        };
+
+        function resolveBackgroundPath(bgValue, iconName = "") {
+            if (bgValue && typeof bgValue === "string") {
+                const trimmed = bgValue.trim();
+                if (trimmed.startsWith("backgrounds/")) return trimmed;
+                if (trimmed.includes(".")) return `backgrounds/${trimmed}`;
+                if (bgFilesByCode[trimmed]) return bgFilesByCode[trimmed];
+            }
+            const code = iconToBgCode[(iconName || "").toLowerCase()] || "bg-13";
+            return bgFilesByCode[code] || "backgrounds/bg-13.jpg";
+        }
+
+        function applyWeatherBackground(bgValue, iconName = "") {
+            const heroZone = document.getElementById("heroWeatherZone");
+            if (!heroZone) return;
+            const bgPath = resolveBackgroundPath(bgValue, iconName);
+            heroZone.style.backgroundImage = `linear-gradient(180deg, rgba(13, 27, 42, 0.35) 0%, rgba(13, 27, 42, 0.55) 75%, #0d1b2a 100%), url("${bgPath}")`;
+        }
 
         function updateHeroDisplayByTime() {
             const now = new Date();
@@ -1054,6 +1154,7 @@
             if (!item) return;
 
             document.getElementById('heroIcon').src = `icons/${item.icon}`;
+            applyWeatherBackground(item.bg, item.icon);
             document.getElementById('heroTemp').textContent = formatTemp(item.temp);
             document.getElementById('heroCondition').textContent = item.condition;
             document.getElementById('heroSomato').textContent = item.somato;
@@ -1184,10 +1285,9 @@
             { dayStr: "пт", month: "1", dayNum: 8, dayTemp: 0, dayCondition: "Пахмуро, невеликий сніг", dayRain: "47%", dayUv: "1 (низький)", dayWindDir: "Пн-Сх", dayIcon: "snow-light.png", nightTemp: -3, nightCondition: "Хмарно, невеликий сніг", nightRain: "58%", nightUv: "0 (низький)", nightWindDir: "Пн-Сх", nightIcon: "c-snow-light.png" },
             { dayStr: "сб", month: "1", dayNum: 9, dayTemp: -6, dayCondition: "Пахмуро", dayRain: "39%", dayUv: "1 (низький)", dayWindDir: "Сх-Пд", dayIcon: "overcast.png", nightTemp: -11, nightCondition: "Снігопад який вщухає", nightRain: "89%", nightUv: "0 (низький)", nightWindDir: "Пн-Зх", nightIcon: "snow-heavy.png" },
             { dayStr: "нд", month: "1", dayNum: 10, dayTemp: -5, dayCondition: "Пахмуро", dayRain: "15%", dayUv: "1 (низький)", dayWindDir: "Сх", dayIcon: "overcast.png", nightTemp: -10, nightCondition: "Пахмуро, невеликий сніг", nightRain: "65%", nightUv: "0 (низький)", nightWindDir: "Сх-Пд", nightIcon: "snow-light.png" }
-
         ];
 
-      function renderDailyData() {
+        function renderDailyData() {
             const container = document.getElementById('dailyInnerContainer');
             const svg = document.getElementById('dailyChartSvg');
             if (!container || !svg) return;
@@ -1232,7 +1332,6 @@
                 const items = inner.querySelectorAll('.daily-item');
                 const totalWidth = inner.scrollWidth;
                 
-                // Увеличиваем высоту холста SVG до 200px, чтобы большие перепады помещались идеально
                 svgEl.setAttribute('width', totalWidth);
                 svgEl.setAttribute('viewBox', `0 0 ${totalWidth} 200`);
 
@@ -1248,13 +1347,7 @@
                     const maxVal = dailyForecastData[i].dayTemp;
                     const minVal = dailyForecastData[i].nightTemp;
 
-                    // Верхняя линия (день) по абсолютной шкале
                     const yMax = 35 + (10 - maxVal) * 4.5;
-                    
-                    // УВЕЛИЧЕННЫЙ ПРОПОРЦИОНАЛЬНЫЙ ЗАЗОР:
-                    // Если разница 0 (например, 0 и 0), то отступ = 0 пикселей (точки сходятся в одну точку).
-                    // Каждая единица разницы (tempDiff) добавляет по 9 пикселей вниз. 
-                    // Итог: одинаковые температуры сойдутся впритык, а при сильном морозе или перепаде будет огромный и очень наглядный зазор!
                     const tempDiff = Math.abs(maxVal - minVal);
                     const yMin = yMax + (tempDiff * 9);
 
@@ -1290,7 +1383,6 @@
                 maxPath.setAttribute('d', dMax);
                 minPath.setAttribute('d', dMin);
 
-                // Заливка строго между верхней и нижней линией
                 let dArea = dMax;
                 for (let i = minPoints.length - 1; i >= 0; i--) {
                     dArea += (i === minPoints.length - 1 ? ` L ${minPoints[i].x} ${minPoints[i].y}` : ` ${minPoints[i].x} ${minPoints[i].y}`);
@@ -1299,8 +1391,7 @@
                 areaPath.setAttribute('d', dArea);
             }, 50);
         }
-         
-              
+
         function openDailyModal(index) {
             const item = dailyForecastData[index];
             if (!item) return;
@@ -1439,7 +1530,7 @@
             { day: "пт", date: "12/18", index: 51 },
             { day: "сб", date: "12/19", index: 54 },
             { day: "нд", date: "12/20", index: 53 }
-         ];
+        ];
 
         function getAllergyLevelInfo(index) {
             const t = translations[currentLang].levels;
