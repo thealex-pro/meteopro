@@ -585,7 +585,35 @@
         .allergy-popup-btn { display: block; width: 100%; text-align: right; color: #0284c7; font-weight: 600; font-size: 15px; cursor: pointer; background: none; border: none; padding: 0; }
 
         .hourly-chart-svg { position: absolute; bottom: 2px; left: 0; height: 50px; pointer-events: none; }
-        .daily-chart-svg { position: absolute; left: 0; top: 68px; height: 124px; pointer-events: none; z-index: 1; }
+        .daily-chart-svg { position: absolute; left: 0; top: 72px; height: 112px; pointer-events: none; z-index: 1; }
+        .daily-temp-top {
+            position: absolute;
+            top: 72px;
+            left: 0;
+            width: 100%;
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            line-height: 1.15;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .daily-temp-top span { color: #f43f5e; font-size: 14px; font-weight: 700; margin-right: 1px; }
+        .daily-temp-bottom {
+            position: absolute;
+            bottom: 54px;
+            left: 0;
+            width: 100%;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+            line-height: 1.15;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .daily-temp-bottom span { color: #38bdf8; font-size: 14px; font-weight: 700; margin-right: 1px; }
         .wind-chart-svg { position: absolute; left: 0; top: 44px; height: 95px; pointer-events: none; z-index: 1; }
         .allergy-chart-svg { position: absolute; left: 0; top: 45px; height: 75px; pointer-events: none; z-index: 1; }
     </style>
@@ -678,7 +706,7 @@
             </div>
             <div class="block-scroll-area" id="dailyScroll">
                 <div class="monthly-inner-flex" id="dailyInnerContainer">
-                    <svg class="daily-chart-svg" id="dailyChartSvg" preserveAspectRatio="none">
+                    <svg class="daily-chart-svg" id="dailyChartSvg">
                         <defs>
                             <linearGradient id="tempAreaGrad" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stop-color="#ec4899" stop-opacity="0.35"/>
@@ -1587,7 +1615,7 @@
             { dayStr: "вт", month: "1", dayNum: 12, dayTemp: 2, dayCondition: "Пахмуро, дощ", dayRain: "89%", dayUv: "1 (низький)", dayWindDir: "Пд-Сх", dayIcon: "rain-heavy.png", nightTemp: 0, nightCondition: "Пахмуро, можливий сніг з дощем", nightRain: "56%", nightUv: "0 (низький)", nightWindDir: "Пд", nightIcon: "sleet.png" }
         ];
 
-        function renderDailyData() {
+      function renderDailyData() {
             const container = document.getElementById('dailyInnerContainer');
             const svg = document.getElementById('dailyChartSvg');
             if (!container || !svg) return;
@@ -1607,6 +1635,8 @@
                         <div class="date">${item.month}/${formattedDayNum}</div>
                         <div class="top-icon"><img src="icons/${item.dayIcon}" alt="icon"></div>
                         <div class="top-rain">${topPrecipIcon}${item.dayRain}</div>
+                        <div class="daily-temp-top"><span>↑</span>${formatTemp(item.dayTemp)}</div>
+                        <div class="daily-temp-bottom"><span>↓</span>${formatTemp(item.nightTemp)}</div>
                         <div class="bottom-icon"><img src="icons/${item.nightIcon}" alt="icon"></div>
                         <div class="bottom-rain">${bottomPrecipIcon}${item.nightRain}</div>
                     </div>
@@ -1631,26 +1661,28 @@
 
                 const items = inner.querySelectorAll('.daily-item');
                 const totalWidth = inner.scrollWidth;
+                const svgHeight = 112;
 
                 svgEl.setAttribute('width', totalWidth);
-                svgEl.setAttribute('viewBox', `0 0 ${totalWidth} 200`);
+                svgEl.setAttribute('height', svgHeight);
+                svgEl.setAttribute('viewBox', `0 0 ${totalWidth} ${svgHeight}`);
 
                 const allTemps = dailyForecastData.flatMap(d => [d.dayTemp, d.nightTemp]);
                 const maxTempGlobal = Math.max(...allTemps);
                 const minTempGlobal = Math.min(...allTemps);
                 const tempSpan = Math.max(1, maxTempGlobal - minTempGlobal);
 
-                const topPad = 32;
-                const bottomPad = 168;
+                const topPad = 14;
+                const bottomPad = svgHeight - 14;
                 const usableHeight = bottomPad - topPad;
                 const tempToY = (temp) => bottomPad - ((temp - minTempGlobal) / tempSpan) * usableHeight;
 
                 const maxPoints = [];
                 const minPoints = [];
-                maxDotsGroup.innerHTML = '';
-                minDotsGroup.innerHTML = '';
-                maxLabelsGroup.innerHTML = '';
-                minLabelsGroup.innerHTML = '';
+                if (maxDotsGroup) maxDotsGroup.innerHTML = '';
+                if (minDotsGroup) minDotsGroup.innerHTML = '';
+                if (maxLabelsGroup) maxLabelsGroup.innerHTML = '';
+                if (minLabelsGroup) minLabelsGroup.innerHTML = '';
 
                 items.forEach((item, i) => {
                     const x = item.offsetLeft + item.offsetWidth / 2;
@@ -1672,41 +1704,35 @@
                     maxPoints.push({ x, y: yMax });
                     minPoints.push({ x, y: yMin });
 
-                    const maxDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                    maxDot.setAttribute("cx", x); maxDot.setAttribute("cy", yMax); maxDot.setAttribute("r", "3.5");
-                    maxDot.setAttribute("fill", "#ec4899"); maxDot.setAttribute("stroke", "#0d1b2a"); maxDot.setAttribute("stroke-width", "1.5");
-                    maxDotsGroup.appendChild(maxDot);
+                    if (maxDotsGroup) {
+                        const maxDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                        maxDot.setAttribute("cx", x); maxDot.setAttribute("cy", yMax); maxDot.setAttribute("r", "3.5");
+                        maxDot.setAttribute("fill", "#ec4899"); maxDot.setAttribute("stroke", "#0d1b2a"); maxDot.setAttribute("stroke-width", "1.5");
+                        maxDotsGroup.appendChild(maxDot);
+                    }
 
-                    const minDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                    minDot.setAttribute("cx", x); minDot.setAttribute("cy", yMin); minDot.setAttribute("r", "3.5");
-                    minDot.setAttribute("fill", "#38bdf8"); minDot.setAttribute("stroke", "#0d1b2a"); minDot.setAttribute("stroke-width", "1.5");
-                    minDotsGroup.appendChild(minDot);
-
-                    const textMax = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    textMax.setAttribute("x", x); textMax.setAttribute("y", yMax - 8);
-                    textMax.setAttribute("fill", "#ffffff"); textMax.setAttribute("font-size", "11px"); textMax.setAttribute("text-anchor", "middle");
-                    textMax.innerHTML = `<tspan fill="#f43f5e">↑</tspan>${formatTemp(dayVal)}`;
-                    maxLabelsGroup.appendChild(textMax);
-
-                    const textMin = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    textMin.setAttribute("x", x); textMin.setAttribute("y", yMin + 16);
-                    textMin.setAttribute("fill", "#94a3b8"); textMin.setAttribute("font-size", "11px"); textMin.setAttribute("text-anchor", "middle");
-                    textMin.innerHTML = `<tspan fill="#38bdf8">↓</tspan>${formatTemp(nightVal)}`;
-                    minLabelsGroup.appendChild(textMin);
+                    if (minDotsGroup) {
+                        const minDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                        minDot.setAttribute("cx", x); minDot.setAttribute("cy", yMin); minDot.setAttribute("r", "3.5");
+                        minDot.setAttribute("fill", "#38bdf8"); minDot.setAttribute("stroke", "#0d1b2a"); minDot.setAttribute("stroke-width", "1.5");
+                        minDotsGroup.appendChild(minDot);
+                    }
                 });
 
                 if (maxPoints.length === 0) return;
                 const dMax = createCatmullRomPath(maxPoints);
                 const dMin = createCatmullRomPath(minPoints);
-                maxPath.setAttribute('d', dMax);
-                minPath.setAttribute('d', dMin);
+                if (maxPath) maxPath.setAttribute('d', dMax);
+                if (minPath) minPath.setAttribute('d', dMin);
 
-                let dArea = dMax;
-                for (let i = minPoints.length - 1; i >= 0; i--) {
-                    dArea += (i === minPoints.length - 1 ? ` L ${minPoints[i].x} ${minPoints[i].y}` : ` ${minPoints[i].x} ${minPoints[i].y}`);
+                if (areaPath) {
+                    let dArea = dMax;
+                    for (let i = minPoints.length - 1; i >= 0; i--) {
+                        dArea += (i === minPoints.length - 1 ? ` L ${minPoints[i].x} ${minPoints[i].y}` : ` ${minPoints[i].x} ${minPoints[i].y}`);
+                    }
+                    dArea += ' Z';
+                    areaPath.setAttribute('d', dArea);
                 }
-                dArea += ' Z';
-                areaPath.setAttribute('d', dArea);
             }, 50);
         }
 
